@@ -28,7 +28,7 @@ Standards axis: four correctness findings fixed; no outstanding hard standards v
 
 Specification axis: six findings fixed, including the two P1 recovery cases. No unresolved findings from these reviewed scenarios. The quick-save overlay also exposes Cancel directly; its scrollable body and fixed footer keep controls reachable at the minimum window size.
 
-## Validation record
+## Quick-capture validation record (November 25, 2026)
 
 | Check | Result |
 | --- | --- |
@@ -61,3 +61,12 @@ Specification axis: six findings fixed, including the two P1 recovery cases. No 
 - Search returns at most 200 full rounds per page. Full-text indexing and output-history paging are not implemented.
 - Draft files are local and assume a single desktop window. Keys and database files rely on operating-system permissions; no cloud identity, automatic model execution, or MCP server was added.
 - HTTP failure/recovery was exercised on loopback; remote HTTPS policy is enforced by the shared client, but no public deployment was created or tested. Windows x64 is the verified package target.
+
+
+## English-default delivery (November 28, 2026)
+
+The desktop now starts with en-US formatting, Segoe UI, English navigation, dialogs, accessibility labels, validation, connection feedback, launcher messages, role templates, and a fully English game demo. No database migration is needed. Existing prompts, employee snapshots, output history, and drafts retain their original text.
+
+The English demo uses `demo-en`; the source launcher uses `.local/promptcrew-demo-en`. Existing demo and personal directories are preserved. All eight README/gallery screenshots were recaptured from the running English app. The comparison screenshot shows actual v2/v3 output differences.
+
+Validation: Release build with warnings as errors passed; 37 API/client tests and the WPF workflow passed, including a new English-demo/Unicode-preservation regression. All 49 preserved fitness tests passed (87 automated tests total). The 34-call Agent HTTP workflow and pending-migration check passed. The English self-contained package is checked with the same personal/demo/missing-files startup suite.

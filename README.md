@@ -2,7 +2,7 @@
 
 **A C# workspace for your AI team's prompts, results, and development history.**
 
-[![Build and test](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml/badge.svg?branch=codex%2Fpromptcrew-quick-capture)](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml)
+[![Build and test](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml/badge.svg?branch=main)](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![WPF](https://img.shields.io/badge/Desktop-WPF-24523C)
 ![ASP.NET Core](https://img.shields.io/badge/API-ASP.NET_Core-193729)
@@ -21,14 +21,14 @@ The overview gives **each employee a separate vertical history**. Select an empl
 
 The application handles recording and organization. The Agent host runs models and coordinates execution; PromptCrew receives records through its HTTP API and companion Skill.
 
-**Language:** the desktop UI and demo prompts currently use Simplified Chinese. This README uses English translations of the UI labels. Linked implementation guides and the Skill are currently in Chinese.
+**Language:** English is the default for the desktop, dialogs, status messages, new role templates, and game demo. Your saved prompts and outputs retain their original language. Some technical guides and the companion Skill remain in Chinese.
 
 <a id="windows"></a>
 ## Run the Windows app
 
 **The portable package runs on Windows 10/11 x64. No .NET installation, SDK, or PowerShell 7 is required.**
 
-1. Open [GitHub Actions](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml) and select the latest successful build of `codex/promptcrew-quick-capture`.
+1. Open [GitHub Actions](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml) and select the latest successful build of `main`.
 2. Under **Artifacts**, download `PromptCrew-win-x64` and extract it. If the download contains another ZIP with the same name, extract that inner ZIP too.
 3. Open the folder containing the following executables and double-click one:
 
@@ -118,7 +118,7 @@ The overview is a chronological reading view. Actual task parents, branches, inp
 Requires Windows 10/11 and the **.NET 10 SDK**. The source launcher works with Windows PowerShell 5.1:
 
 ```powershell
-git clone --branch codex/promptcrew-quick-capture https://github.com/jayhuangsci/HabitTracker.git
+git clone --branch main https://github.com/jayhuangsci/HabitTracker.git
 cd HabitTracker
 .\Start-PromptCrew-Demo.cmd
 ```
@@ -230,7 +230,7 @@ See the [implementation notes](docs/promptcrew-architecture.md) for code reuse, 
 
 ## Validation and packaging
 
-**86 automated tests passed: 36 PromptCrew API/client tests, 1 extensive WPF workflow test, and 49 tests for the preserved fitness application.**
+**87 automated tests passed: 37 PromptCrew API/client tests, 1 extensive WPF workflow test, and 49 tests for the preserved fitness application.**
 
 | Verification | Coverage |
 | --- | --- |
@@ -254,10 +254,12 @@ dotnet test HabitTracker.slnx -c Release
 | Data | Default location |
 | --- | --- |
 | Personal records | `%LOCALAPPDATA%/PromptCrew/personal/` |
-| Portable demo records | `%LOCALAPPDATA%/PromptCrew/demo/` |
-| Source demo records | `.local/promptcrew-demo/` |
+| Portable demo records | `%LOCALAPPDATA%/PromptCrew/demo-en/` |
+| Source demo records | `.local/promptcrew-demo-en/` |
 | Drafts, keys, and connection information | The launcher's corresponding data directory |
 | Drafts when starting the desktop alone | `%LOCALAPPDATA%/PromptCrew/desktop-settings.json` |
+
+The English demo uses a separate `demo-en` folder; previous demo records remain in `demo`. Personal workspaces and saved records are preserved.
 
 The current design targets personal use on one machine. Employee histories load 50 records at a time, with a maximum API page of 200. The compatibility `/activity` endpoint and selected-task branch tree remain unpaged; search pages contain up to 200 full records. Context is limited to 256 ancestors and 500,000 compiled characters. Text comparison shows shared context and the replaced section without guaranteeing the shortest edit sequence. Project keys allow reads and writes within their scope; read-only permissions are not yet available. Local files rely on operating-system access controls. Pending requests with an uncertain outcome retain their original IDs even after a 404; the editor unlocks only after confirmed success or a first definitive rejection. A later conflict after an uncertain write requires server-side reconciliation, rather than silently minting another ID.
 

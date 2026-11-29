@@ -1,5 +1,6 @@
 # 游戏项目验收
 
+The current application and gallery use English by default. See the [English desktop guide](promptcrew-desktop-guide.md). Older Chinese demo data is preserved; new demos use a separate `demo-en` directory.
 ## 桌面体验
 
 便携版解压完整 ZIP 后双击 `PromptCrew-Demo.exe`；正式项目使用 `PromptCrew.exe`。源码可双击根目录的 `Start-PromptCrew-Demo.cmd`，启动器兼容系统 Windows PowerShell 5.1。

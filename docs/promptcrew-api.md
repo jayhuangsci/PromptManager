@@ -123,7 +123,7 @@ API 与旧训练服务独立，默认 `http://127.0.0.1:5283`。运行 `dotnet r
 
 ```powershell
 $base = 'http://127.0.0.1:5283'
-$keyPath = Join-Path $PWD '.local/promptcrew-demo/admin.key'
+$keyPath = Join-Path $PWD '.local/promptcrew-demo-en/admin.key'
 $headers = @{ 'X-Api-Key' = [IO.File]::ReadAllText($keyPath).Trim() }
 $p = @(Invoke-RestMethod "$base/api/projects" -Headers $headers)[0]
 $e = @(Invoke-RestMethod "$base/api/projects/$($p.id)/employees" -Headers $headers)[0]

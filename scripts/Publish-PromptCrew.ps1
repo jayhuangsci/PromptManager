@@ -15,22 +15,25 @@ Copy-Item -LiteralPath (Join-Path $package 'PromptCrew.exe') -Destination (Join-
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Run-PromptCrewPackage.ps1') -Destination (Join-Path $package 'Run.ps1')
 Copy-Item -LiteralPath (Join-Path $repo 'skills/promptcrew-journal') -Destination (Join-Path $package 'promptcrew-journal') -Recurse
 Copy-Item -LiteralPath (Join-Path $repo 'tools/promptcrew.function.json') -Destination $package
-$runtimeNote = if ($SelfContained) { '已包含 .NET 运行时。' } else { '请安装 .NET 10 Desktop Runtime 和 ASP.NET Core 10 Runtime。' }
+$runtimeNote = if ($SelfContained) { 'The .NET runtime is included.' } else { 'Install .NET 10 Desktop Runtime and ASP.NET Core 10 Runtime.' }
 @"
-PromptCrew · AI 员工提示词工作台
+PromptCrew · AI Employee Prompt Manager
 $runtimeNote
-解压整个 ZIP 后双击：
-  PromptCrew-Demo.exe   游戏演示
-  PromptCrew.exe        正式工作区
-无需命令行。请保留旁边的 api、desktop 和 tools 文件夹。
-记录提示词：点击左侧员工旁 +，输入后保存；Ctrl+Enter 保存，Esc 关闭并保留草稿。
-连接设置支持测试、取消与超时；远端地址须为 HTTPS。
-数据保存到 %LOCALAPPDATA%/PromptCrew/personal 或 demo，不读取原训练数据。
-关闭窗口会停止启动器创建的服务；Agent 调用期间请保持窗口打开。
-默认端口占用时会选择其他空闲端口，当前地址见数据目录 connection.json。
-Agent 可执行工具：tools/PromptCrew.Tools.exe invoke request.json
-源码、API 与 Skill 设置：https://github.com/jayhuangsci/HabitTracker/tree/codex/promptcrew-quick-capture
-"@ | Set-Content -LiteralPath (Join-Path $package '使用说明.txt') -Encoding utf8
+Extract the entire ZIP, then double-click:
+  PromptCrew-Demo.exe   English game-project demo
+  PromptCrew.exe        Personal workspace
+Keep the api, desktop, and tools folders beside the executables.
+Record a prompt: click + beside an employee, enter the prompt, and save.
+Ctrl+Enter saves; Esc closes the composer and keeps its draft.
+Connection settings include testing, cancellation, and timeouts. Remote services require HTTPS.
+Personal data: %LOCALAPPDATA%/PromptCrew/personal
+English demo: %LOCALAPPDATA%/PromptCrew/demo-en
+Previous demo data remains in the original demo folder.
+Closing the desktop stops the service started by the launcher. Keep it open for Agent calls.
+If the default port is occupied, the launcher selects another port. See connection.json in the data folder.
+Agent tool: tools/PromptCrew.Tools.exe invoke request.json
+Source, API, and Skill setup: https://github.com/jayhuangsci/HabitTracker
+"@ | Set-Content -LiteralPath (Join-Path $package 'README.txt') -Encoding utf8
 $archive = Join-Path $artifacts "PromptCrew-$Runtime.zip"
 $release = Join-Path $artifacts "PromptCrew-$Runtime"
 $artifactPrefix = [IO.Path]::GetFullPath($artifacts).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar

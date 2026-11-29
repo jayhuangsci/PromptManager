@@ -56,3 +56,10 @@ README 已转为新产品说明，附真实截图、Mermaid 数据关系/流程�
 验证累计36个API/client测试、1个扩展WPF流程、49个原业务测试通过，合计86。真实HTTP故障代理覆盖超时、取消、已提交但丢响应、断线/重启、重复提交和权限。34次CLI/HTTP调用覆盖Agent流程、新任务重试和历史分页。旧数据库升级保留原文、快照和版本，迁移模型无遗漏。
 
 完整审查问题、修复位置、验证和剩余限制见 [quality review](promptcrew-quality-review.md)，操作截图见 [desktop guide](promptcrew-desktop-guide.md)。本条取代上次“总览未分页”的限制；旧交付记录保留作历史。
+
+
+## English default and refreshed gallery — November 28, 2026
+
+English is now the default throughout PromptCrew's desktop, status/errors, launcher, new role templates, and game demo. en-US formatting and Segoe UI are set at startup. Existing user text and immutable snapshots remain unchanged; a separate English demo directory preserves earlier demo records.
+
+The main README and desktop guide use the actual English labels, and eight real application screenshots replace the Chinese gallery. The Windows package includes English startup instructions. Validation: 37 API/client + 1 extensive WPF + 49 fitness tests passed, 34 Agent tool calls passed, and the EF model has no pending changes. Work is developed on `codex/promptcrew-english` and published to `main` after verification.
