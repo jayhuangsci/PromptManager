@@ -2,7 +2,7 @@
 
 **A C# workspace for your AI team's prompts, results, and development history.**
 
-[![Build and test](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml/badge.svg?branch=main)](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml)
+[![Build and test](https://github.com/jayhuangsci/PromptManager/actions/workflows/promptcrew.yml/badge.svg?branch=main)](https://github.com/jayhuangsci/PromptManager/actions/workflows/promptcrew.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![WPF](https://img.shields.io/badge/Desktop-WPF-24523C)
 ![ASP.NET Core](https://img.shields.io/badge/API-ASP.NET_Core-193729)
@@ -28,7 +28,7 @@ The application handles recording and organization. The Agent host runs models a
 
 **The portable package runs on Windows 10/11 x64. No .NET installation, SDK, or PowerShell 7 is required.**
 
-1. Open [GitHub Actions](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml) and select the latest successful build of `main`.
+1. Open [GitHub Actions](https://github.com/jayhuangsci/PromptManager/actions/workflows/promptcrew.yml) and select the latest successful build of `main`.
 2. Under **Artifacts**, download `PromptCrew-win-x64` and extract it. If the download contains another ZIP with the same name, extract that inner ZIP too.
 3. Open the folder containing the following executables and double-click one:
 
@@ -118,8 +118,8 @@ The overview is a chronological reading view. Actual task parents, branches, inp
 Requires Windows 10/11 and the **.NET 10 SDK**. The source launcher works with Windows PowerShell 5.1:
 
 ```powershell
-git clone --branch main https://github.com/jayhuangsci/HabitTracker.git
-cd HabitTracker
+git clone --branch main https://github.com/jayhuangsci/PromptManager.git
+cd PromptManager
 .\Start-PromptCrew-Demo.cmd
 ```
 
@@ -247,7 +247,7 @@ dotnet test HabitTracker.slnx -c Release
 ./scripts/Test-PromptCrewPackage.ps1 -PackageDirectory artifacts/PromptCrew-win-x64
 ```
 
-[GitHub Actions](https://github.com/jayhuangsci/HabitTracker/actions/workflows/promptcrew.yml) checks PromptCrew on Windows and Linux and produces a self-contained Windows package. The [delivery log](docs/promptcrew-delivery.md) records completed batches and their verification.
+[GitHub Actions](https://github.com/jayhuangsci/PromptManager/actions/workflows/promptcrew.yml) checks PromptCrew on Windows and Linux and produces a self-contained Windows package. The [delivery log](docs/promptcrew-delivery.md) records completed batches and their verification.
 
 ## Storage and current limits
 

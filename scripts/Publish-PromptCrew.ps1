@@ -32,7 +32,7 @@ Previous demo data remains in the original demo folder.
 Closing the desktop stops the service started by the launcher. Keep it open for Agent calls.
 If the default port is occupied, the launcher selects another port. See connection.json in the data folder.
 Agent tool: tools/PromptCrew.Tools.exe invoke request.json
-Source, API, and Skill setup: https://github.com/jayhuangsci/HabitTracker
+Source, API, and Skill setup: https://github.com/jayhuangsci/PromptManager
 "@ | Set-Content -LiteralPath (Join-Path $package 'README.txt') -Encoding utf8
 $archive = Join-Path $artifacts "PromptCrew-$Runtime.zip"
 $release = Join-Path $artifacts "PromptCrew-$Runtime"
