@@ -19,8 +19,8 @@ builder.Services.AddExceptionHandler<CrewExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "PromptCrew · AI 员工提示词工作台", Version = "v1",
-        Description = "输入不可变；结果追加版本。所有 /api 路由要求 X-Api-Key。首次签发的项目密钥仅返回一次。" });
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "PromptCrew · AI Employee Prompt Manager", Version = "v1",
+        Description = "Inputs are immutable; outputs append versions. All /api routes require X-Api-Key. A newly issued project key is returned only once." });
     options.AddSecurityDefinition("ApiKey", new OpenApiSecurityScheme { Type = SecuritySchemeType.ApiKey, Name = "X-Api-Key", In = ParameterLocation.Header });
     options.AddSecurityRequirement(document => new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("ApiKey", document)] = [] });
 });

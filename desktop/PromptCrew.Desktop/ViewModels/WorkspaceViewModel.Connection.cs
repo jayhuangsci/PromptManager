@@ -11,7 +11,7 @@ public sealed partial class WorkspaceViewModel
     private int _navigationSequence;
     private bool _navigating;
     private Action? _restoreWorkspace;
-    private string _connectionState = "未连接";
+    private string _connectionState = "Not connected";
     public string ConnectionState { get => _connectionState; private set => SetProperty(ref _connectionState, value); }
     public string ConnectionAddress => _settings.ApiUrl;
     public RelayCommand CancelCommand { get; private set; } = null!;
@@ -29,7 +29,7 @@ public sealed partial class WorkspaceViewModel
         var result = await request(token);
         token.ThrowIfCancellationRequested(); // Also guard transports that ignore cancellation.
         if (_disposed) throw new OperationCanceledException(token);
-        ConnectionState = "已连接";
+        ConnectionState = "Connected";
         return result;
     }
     private async Task NavigateAsync(Func<Task> action)
@@ -54,20 +54,20 @@ public sealed partial class WorkspaceViewModel
     {
         using var source = CancellationTokenSource.CreateLinkedTokenSource(ct);
         _operationSource = source;
-        IsBusy = true; HasError = false; Status = "正在更新工作台…";
+        IsBusy = true; HasError = false; Status = "Updating workspace…";
         try
         {
             await action(); source.Token.ThrowIfCancellationRequested();
             CaptureWorkspace();
-            if (Status == "正在更新工作台…") Status = "工作台已更新。";
+            if (Status == "Updating workspace…") Status = "Workspace updated.";
         }
         catch (Exception e) when (e is CrewApiException or HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
             if (_navigating) _restoreWorkspace?.Invoke();
             HasError = e is not OperationCanceledException || !source.IsCancellationRequested;
             Status = ConnectionFeedback.Describe(e, source.IsCancellationRequested);
-            if (e is HttpRequestException or OperationCanceledException) ConnectionState = source.IsCancellationRequested ? "已取消" : "连接中断";
-            if (e is CrewApiException { Status: 401 or 403 }) ConnectionState = "权限待确认";
+            if (e is HttpRequestException or OperationCanceledException) ConnectionState = source.IsCancellationRequested ? "Canceled" : "Connection lost";
+            if (e is CrewApiException { Status: 401 or 403 }) ConnectionState = "Check access";
         }
         finally { _operationSource = null; IsBusy = false; }
     }
@@ -102,16 +102,16 @@ public sealed partial class WorkspaceViewModel
     }
     public async Task TestConnectionAsync(string url, string keyFile, int timeoutSeconds, CancellationToken ct = default)
     {
-        if (timeoutSeconds is < 1 or > 120) throw new ArgumentException("超时须为 1–120 秒。");
+        if (timeoutSeconds is < 1 or > 120) throw new ArgumentException("Timeout must be between 1 and 120 seconds.");
         using var candidate = new CrewClient(url, () => CrewClient.ReadKeyFile(keyFile), TimeSpan.FromSeconds(timeoutSeconds));
         await candidate.Session(ct);
     }
     public async Task ChangeConnection(string url, string keyFile, int? timeoutSeconds = null, CancellationToken ct = default)
     {
-        if (IsBusy) throw new InvalidOperationException("请先取消当前操作，再更改连接。");
+        if (IsBusy) throw new InvalidOperationException("Cancel the current operation before changing connections.");
         var normalized = CrewClient.Address(url).AbsoluteUri;
         if (HasPending && !string.Equals(CrewClient.Address(_settings.ApiUrl).AbsoluteUri, normalized, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("先确认待保存的请求，再切换到其他服务。");
+            throw new InvalidOperationException("Confirm the pending save before switching to another service.");
         var timeout = timeoutSeconds ?? _settings.TimeoutSeconds;
         await TestConnectionAsync(normalized, keyFile, timeout, ct);
         ct.ThrowIfCancellationRequested();

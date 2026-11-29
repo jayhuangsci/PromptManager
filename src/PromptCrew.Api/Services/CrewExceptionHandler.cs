@@ -11,9 +11,9 @@ public sealed class CrewExceptionHandler(IProblemDetailsService problems) : IExc
     {
         var known = exception as CrewException;
         if (known == null && exception is DbUpdateConcurrencyException)
-            known = new(409, "version_conflict", "记录已改变，请刷新后重试。");
+            known = new(409, "version_conflict", "The record changed. Refresh before retrying.");
         if (known == null && exception is DbUpdateException { InnerException: Microsoft.Data.Sqlite.SqliteException { SqliteErrorCode: 19 } })
-            known = new(409, "record_conflict", "记录已存在，或关联关系与已有数据冲突。");
+            known = new(409, "record_conflict", "The record already exists, or its relationships conflict with existing data.");
         if (known == null) return false;
         context.Response.StatusCode = known.StatusCode;
         return await problems.TryWriteAsync(new ProblemDetailsContext

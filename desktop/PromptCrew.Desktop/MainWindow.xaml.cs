@@ -49,16 +49,29 @@ public partial class MainWindow : Window
             if (view != "overview" || hasTab)
             {
                 var employee = Guid.TryParse(Argument("--employee-id"), out var id) ? workspace.Employees.FirstOrDefault(x => x.Id == id)
-                    : workspace.Employees.FirstOrDefault(x => x.Role.Contains("程序")) ?? workspace.Employees.FirstOrDefault();
+                    : workspace.Employees.FirstOrDefault(x => x.Skills.Contains("implementation")) ?? workspace.Employees.FirstOrDefault();
                 if (employee != null)
                 {
                     await workspace.OpenEmployeeAsync(employee.Id);
                     if (view == "profile") EmployeePanel.ShowProfile();
-                    else if (view == "record")
+                    else if (view is "record" or "comparison")
                     {
-                        var card = workspace.ActiveTimeline?.Cards.LastOrDefault();
+                        var card = view == "comparison"
+                            ? workspace.ActiveTimeline?.Cards.LastOrDefault(x => x.Record.Version > 2)
+                            : workspace.ActiveTimeline?.Cards.LastOrDefault();
                         if (card != null) await workspace.OpenActivityAsync(card.Id);
                         if (hasTab) EmployeePanel.ShowEditor(tab);
+                        if (view == "comparison" && workspace.SelectedRound is { Results.Length: > 1 } round)
+                        {
+                            EmployeePanel.ShowEditor(3);
+                            for (var i = 0; workspace.IsBusy && i < 1200; i++) await Task.Delay(25);
+                            await workspace.PrepareComparisonAsync();
+                            workspace.ComparisonTarget = workspace.ComparisonOptions.First(x => x.Id == round.Id);
+                            workspace.LeftOutputVersion = round.Results[^2].Version;
+                            workspace.RightOutputVersion = round.Results[^1].Version;
+                            workspace.CompareCommand.Execute(null);
+                            for (var i = 0; workspace.IsBusy && i < 1200; i++) await Task.Delay(25);
+                        }
                     }
                     else if (view == "quick") await workspace.OpenQuickCaptureAsync(employee.Id);
                     else if (hasTab) EmployeePanel.ShowEditor(tab);
@@ -87,9 +100,9 @@ public partial class MainWindow : Window
     private void OpenSettings(object sender, RoutedEventArgs e)
     {
         var menu = new ContextMenu();
-        menu.Items.Add(new MenuItem { Header = "连接设置", Command = _workspace.ConnectionCommand });
-        menu.Items.Add(new MenuItem { Header = "API Key 与项目权限", Command = _workspace.KeysCommand });
-        var motion = new MenuItem { Header = "减少动画", IsCheckable = true, IsChecked = _workspace.ReduceMotion };
+        menu.Items.Add(new MenuItem { Header = "Connection settings", Command = _workspace.ConnectionCommand });
+        menu.Items.Add(new MenuItem { Header = "API Keys & Project Access", Command = _workspace.KeysCommand });
+        var motion = new MenuItem { Header = "Reduce motion", IsCheckable = true, IsChecked = _workspace.ReduceMotion };
         motion.Click += (_, _) => _workspace.ReduceMotion = motion.IsChecked; menu.Items.Add(motion);
         menu.PlacementTarget = (UIElement)sender; menu.IsOpen = true;
     }

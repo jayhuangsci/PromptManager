@@ -2,7 +2,7 @@ param([switch]$Demo, [int]$Port = 5283)
 $ErrorActionPreference = 'Stop'
 if ($Port -lt 1024 -or $Port -gt 65535) { throw 'Invalid port.' }
 if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) { throw "Port $Port is occupied." }
-$dataDir = Join-Path $env:LOCALAPPDATA ('PromptCrew/' + $(if ($Demo) { 'demo' } else { 'personal' }))
+$dataDir = Join-Path $env:LOCALAPPDATA ('PromptCrew/' + $(if ($Demo) { 'demo-en' } else { 'personal' }))
 New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
 $names = @('PromptCrew__DataDirectory','PromptCrew__DemoMode','PromptCrew__AdminKey','PromptCrew__AdminKeyFile','ASPNETCORE_URLS','ASPNETCORE_ENVIRONMENT','PROMPTCREW_API_URL','PROMPTCREW_KEY_FILE','PROMPTCREW_SETTINGS_FILE')
 $saved = @{}; foreach ($n in $names) { $saved[$n] = [Environment]::GetEnvironmentVariable($n, 'Process') }

@@ -9,8 +9,8 @@ public sealed partial class WorkspaceViewModel
     private string _savedNotice = "";
     public event Action? QuickCaptureOpened;
     public bool IsQuickCaptureOpen { get => _quickCaptureOpen; private set => SetProperty(ref _quickCaptureOpen, value); }
-    public string QuickCaptureTitle => _employee == null ? "记录提示词" : $"为{_employee.Name}记录提示词";
-    public string QuickTaskLabel => _chain == null ? "新任务 · 保存时创建" : $"任务：{_chain.Name}";
+    public string QuickCaptureTitle => _employee == null ? "Record prompt" : $"Prompt for {_employee.Name}";
+    public string QuickTaskLabel => _chain == null ? "New task · created when saved" : $"Task: {_chain.Name}";
     public bool IsNewTask => _chain == null;
     public string NewTaskName { get => _draft.NewTaskName; set { _draft.NewTaskName = value; ChangedDraft(); } }
     public bool CanSaveQuick => !IsBusy && (_project?.Status == ProjectState.Active || _draft.PendingRound != null || _draft.NewTaskId != null) && _employee is { IsActive: true } && _draft.PendingResult == null
@@ -54,7 +54,7 @@ public sealed partial class WorkspaceViewModel
                 _employee = Employees.FirstOrDefault(e => e.Id == _activeEmployee?.Id);
                 SetActiveEmployee(_employee);
                 if (_round != null) await SelectRoundCore(_round.Id);
-                Status = "已恢复为可编辑草稿。下一次保存会创建新请求；原始输入仍保留。";
+                Status = "Draft unlocked. The next save creates a new request; your input is preserved.";
                 NotifyDraft();
             }), () => !IsBusy && HasPending && (_draft.RoundRejected || _draft.ResultRejected || _draft.NewTaskRejected));
             SaveQuickCommand = new(() => RunAsync(SaveQuick), () => CanSaveQuick);
@@ -98,7 +98,7 @@ public sealed partial class WorkspaceViewModel
         }
         await SaveRound();
         IsQuickCaptureOpen = false;
-        SavedNotice = $"已为{_employee.Name}保存新记录 · 待输出";
+        SavedNotice = $"Saved for {_employee.Name} · Pending output";
         NotifyNavigation();
     }
 }

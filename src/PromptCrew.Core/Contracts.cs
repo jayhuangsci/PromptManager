@@ -125,35 +125,35 @@ public static class Rules
     {
         value ??= "";
         if (value.Length > maximum || required && string.IsNullOrWhiteSpace(value))
-            throw new CrewException(400, "validation_failed", $"{name}须{(required ? "有内容并且" : "")}不超过 {maximum} 个字符。");
+            throw new CrewException(400, "validation_failed", $"{name} {(required ? "is required and must contain" : "must contain")} no more than {maximum} characters.");
         return trim ? value.Trim() : value;
     }
     public static string[] Items(string[]? values, string name, int count = 24, int length = 120)
     {
         values ??= [];
-        if (values.Length > count) throw new CrewException(400, "validation_failed", $"{name}最多 {count} 项。");
+        if (values.Length > count) throw new CrewException(400, "validation_failed", $"{name} may contain at most {count} items.");
         return values.Select(v => Text(v, name, length, true, true)).Distinct(StringComparer.Ordinal).ToArray();
     }
     public static void EnumValue<T>(T value) where T : struct, Enum
-    { if (!Enum.IsDefined(value)) throw new CrewException(400, "validation_failed", "状态值不受支持。"); }
+    { if (!Enum.IsDefined(value)) throw new CrewException(400, "validation_failed", "The status value is not supported."); }
     public static void MatchVersion(int actual, int? expected)
     {
-        if (expected is null or < 1) throw new CrewException(400, "version_required", "更新时请提供 expectedVersion。");
-        if (actual != expected) throw new CrewException(409, "version_conflict", "记录已被其他操作更新。请刷新后重试。");
+        if (expected is null or < 1) throw new CrewException(400, "version_required", "Provide expectedVersion when updating a record.");
+        if (actual != expected) throw new CrewException(409, "version_conflict", "Another operation updated this record. Refresh before retrying.");
     }
     public static void RequestId(Guid id)
-    { if (id == Guid.Empty) throw new CrewException(400, "request_id_required", "请提供非空的 clientRequestId，并在重试时保留它。"); }
+    { if (id == Guid.Empty) throw new CrewException(400, "request_id_required", "Provide a non-empty clientRequestId and keep it unchanged for retries."); }
 }
 public static class RoleTemplates
 {
     public static IReadOnlyList<RoleTemplate> All { get; } = [
-        new("gameplay", "玩法设计师", "玩法设计", "定义核心循环、规则、关卡和交互，明确验收标准。",
-            "你负责本项目的玩法设计。结合项目目标和约束，给出可执行的机制、边界条件和验收标准。标注假设与尚待确认的问题。", ["game-design"]),
-        new("programming", "程序员", "程序开发", "根据批准的设计实现功能、分析问题并维护代码。",
-            "你负责本项目的程序开发。先阅读关联设计和现有代码，再实现当前任务。说明修改、验证结果与剩余限制。", ["implementation", "debugging"]),
-        new("art", "美术设计师", "视觉设计", "维护视觉规范、素材需求和图像生成提示词。",
-            "你负责本项目的美术设计。保持视觉风格一致，给出素材清单、规格与可复用的生成提示词。说明构图、色彩、尺寸和使用场景。", ["art-direction"]),
-        new("balance", "数值策划", "数值平衡", "设计属性、成长曲线、经济系统并评估平衡。",
-            "你负责本项目的数值平衡。明确单位、公式、参数范围、假设与测试场景，提供可核对的计算过程和调整建议。", ["balancing"])
+        new("gameplay", "Gameplay Designer", "Gameplay Design", "Define core loops, rules, levels, and interactions with clear acceptance criteria.",
+            "You own gameplay design for this project. Use the project goals and constraints to propose actionable mechanics, edge cases, and acceptance criteria. State assumptions and open questions.", ["game-design"]),
+        new("programming", "Programmer", "Development", "Implement approved designs, investigate problems, and maintain the codebase.",
+            "You own implementation for this project. Read the relevant designs and existing code before changing the current task. Explain the changes, validation results, and remaining limits.", ["implementation", "debugging"]),
+        new("art", "Artist", "Art Direction", "Maintain visual guidelines, asset requirements, and image-generation prompts.",
+            "You own art direction for this project. Keep the visual style consistent and provide asset lists, specifications, and reusable generation prompts. Describe composition, colors, dimensions, and intended use.", ["art-direction"]),
+        new("balance", "Balance Designer", "Game Balance", "Design attributes, progression, and economies; evaluate gameplay balance.",
+            "You own game balance for this project. State units, formulas, parameter ranges, assumptions, and test scenarios. Provide reproducible calculations and adjustment recommendations.", ["balancing"])
     ];
 }

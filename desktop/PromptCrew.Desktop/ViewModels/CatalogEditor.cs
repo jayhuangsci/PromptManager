@@ -44,31 +44,31 @@ public sealed class CatalogEditor : ViewModelBase
     public CatalogEditor(WorkspaceViewModel workspace, CatalogSection section, bool edit)
     {
         _workspace = workspace; _section = section; _edit = edit;
-        Title = (edit ? "编辑" : "新建") + (section switch
-        { CatalogSection.Project => "项目", CatalogSection.Employee => "员工", _ => "任务链" });
+        Title = (edit ? "Edit " : "New ") + (section switch
+        { CatalogSection.Project => "Project", CatalogSection.Employee => "Employee", _ => "Task" });
         SaveCommand = new(Save, () => !IsBusy);
         void Add(string key, string label, string value, bool multiline = false) => Fields.Add(new(key, label, value, multiline));
         if (section == CatalogSection.Project)
         {
             var p = edit ? workspace.SelectedProject : null;
-            Add("name", "项目名称", p?.Name ?? ""); Add("goal", "项目目标", p?.Goal ?? "", true);
-            Add("background", "背景资料", p?.Background ?? "", true); Add("constraints", "约束条件", p?.Constraints ?? "", true);
+            Add("name", "Project name", p?.Name ?? ""); Add("goal", "Project goal", p?.Goal ?? "", true);
+            Add("background", "Background", p?.Background ?? "", true); Add("constraints", "Constraints", p?.Constraints ?? "", true);
             States = Labels.ProjectStates.Select(x => new Choice<string>(x.Value.ToString(), x.Label)).ToArray();
             State = States.First(x => x.Value == (p?.Status ?? ProjectState.Active).ToString());
         }
         else if (section == CatalogSection.Employee)
         {
             var e = edit ? workspace.SelectedEmployee : null;
-            Add("name", "员工名称", e?.Name ?? ""); Add("role", "角色", e?.Role ?? "");
-            Add("responsibilities", "特定职责", e?.Responsibilities ?? "", true); Add("basePrompt", "员工基础提示词", e?.BasePrompt ?? "", true);
-            Add("skills", "关联 Skills · 逗号分隔", string.Join(", ", e?.Skills ?? []));
-            States = [new("true", "启用"), new("false", "停用")]; State = States.First(x => x.Value == (e?.IsActive ?? true).ToString().ToLowerInvariant());
+            Add("name", "Employee name", e?.Name ?? ""); Add("role", "Role", e?.Role ?? "");
+            Add("responsibilities", "Responsibilities", e?.Responsibilities ?? "", true); Add("basePrompt", "Employee base prompt", e?.BasePrompt ?? "", true);
+            Add("skills", "Skills · comma-separated", string.Join(", ", e?.Skills ?? []));
+            States = [new("true", "Active"), new("false", "Inactive")]; State = States.First(x => x.Value == (e?.IsActive ?? true).ToString().ToLowerInvariant());
         }
         else
         {
             var c = edit ? workspace.SelectedChain : null;
-            Add("name", "任务链名称", c?.Name ?? ""); Add("goal", "本任务的目标", c?.Goal ?? "", true);
-            Add("acceptance", "完成标准", c?.AcceptanceCriteria ?? "", true);
+            Add("name", "Task name", c?.Name ?? ""); Add("goal", "Task goal", c?.Goal ?? "", true);
+            Add("acceptance", "Acceptance criteria", c?.AcceptanceCriteria ?? "", true);
             States = Labels.ChainStates.Select(x => new Choice<string>(x.Value.ToString(), x.Label)).ToArray();
             State = States.First(x => x.Value == (c?.Status ?? ChainState.Active).ToString());
         }
@@ -77,7 +77,7 @@ public sealed class CatalogEditor : ViewModelBase
     private void Put(string key, string value) => Fields.First(x => x.Key == key).Value = value;
     private async Task Save()
     {
-        IsBusy = true; Status = "正在保存…";
+        IsBusy = true; Status = "Saving…";
         try
         {
             Guid id;

@@ -25,16 +25,16 @@ public sealed class CrewClient : IDisposable
     {
         if (!Uri.TryCreate(value.Trim().TrimEnd('/') + "/", UriKind.Absolute, out var address) ||
             address.Scheme is not ("http" or "https") || address.UserInfo.Length != 0 || address.Query.Length != 0 || address.Fragment.Length != 0)
-            throw new ArgumentException("请输入不含凭据、查询参数的 http(s) API 根地址。");
+            throw new ArgumentException("Enter an HTTP(S) API base URL without embedded credentials or query parameters.");
         if (address.Scheme == "http" && !address.IsLoopback)
-            throw new ArgumentException("远端服务必须使用 HTTPS；HTTP 仅允许连接本机 localhost 或回环地址。");
+            throw new ArgumentException("Remote services require HTTPS. HTTP is allowed only for localhost or loopback addresses.");
         return address;
     }
     public static string ReadKeyFile(string path)
     {
-        if (string.IsNullOrWhiteSpace(path)) throw new IOException("请选择 API Key 文件，或使用启动脚本配置连接。");
+        if (string.IsNullOrWhiteSpace(path)) throw new IOException("Choose an API key file or configure a connection using the launcher.");
         var key = File.ReadAllText(path).Trim();
-        if (key.Length is < 32 or > 256 || key.Any(char.IsControl)) throw new IOException("API Key 文件格式无效。");
+        if (key.Length is < 32 or > 256 || key.Any(char.IsControl)) throw new IOException("The API key file has an invalid format.");
         return key;
     }
     public async Task<T> Send<T>(HttpMethod method, string path, object? body = null, CancellationToken ct = default)
@@ -46,7 +46,7 @@ public sealed class CrewClient : IDisposable
         var json = await response.Content.ReadAsStringAsync(ct);
         if (!response.IsSuccessStatusCode)
         {
-            var code = "api_error"; var message = $"服务返回 HTTP {(int)response.StatusCode}，请检查连接和权限。";
+            var code = "api_error"; var message = $"The service returned HTTP {(int)response.StatusCode}. Check the connection and access permissions.";
             try
             {
                 using var doc = JsonDocument.Parse(json);
@@ -58,7 +58,7 @@ public sealed class CrewClient : IDisposable
         }
         if (typeof(T) == typeof(bool) && response.StatusCode == HttpStatusCode.NoContent) return (T)(object)true;
         try { return JsonSerializer.Deserialize<T>(json, CrewJson.Options) ?? throw new JsonException(); }
-        catch (JsonException) { throw new CrewApiException(502, "invalid_response", "服务返回的内容不是预期的 PromptCrew 数据。"); }
+        catch (JsonException) { throw new CrewApiException(502, "invalid_response", "The service did not return valid PromptCrew data."); }
     }
     public Task<SessionDto> Session(CancellationToken ct = default) => Send<SessionDto>(HttpMethod.Get, "api/session", ct: ct);
     public Task<ProjectDto[]> Projects(CancellationToken ct = default) => Send<ProjectDto[]>(HttpMethod.Get, "api/projects", ct: ct);

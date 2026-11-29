@@ -22,8 +22,8 @@ public sealed class RoundNode(GraphNode node) : ViewModelBase
 }
 public static class Labels
 {
-    public static string State(RoundState value) => value switch { RoundState.PendingOutput => "待输出", RoundState.Completed => "已完成", _ => "失败" };
-    public static Choice<ProjectState>[] ProjectStates { get; } = [new(ProjectState.Active, "进行中"), new(ProjectState.Paused, "暂停"), new(ProjectState.Archived, "已归档")];
-    public static Choice<ChainState>[] ChainStates { get; } = [new(ChainState.Active, "进行中"), new(ChainState.Completed, "已完成"), new(ChainState.Archived, "已归档")];
-    public static Choice<RoundState>[] ResultStates { get; } = [new(RoundState.Completed, "已完成"), new(RoundState.Failed, "失败")];
+    public static string State(RoundState value) => value switch { RoundState.PendingOutput => "Pending output", RoundState.Completed => "Completed", _ => "Failed" };
+    public static Choice<ProjectState>[] ProjectStates { get; } = [new(ProjectState.Active, "Active"), new(ProjectState.Paused, "Paused"), new(ProjectState.Archived, "Archived")];
+    public static Choice<ChainState>[] ChainStates { get; } = [new(ChainState.Active, "Active"), new(ChainState.Completed, "Completed"), new(ChainState.Archived, "Archived")];
+    public static Choice<RoundState>[] ResultStates { get; } = [new(RoundState.Completed, "Completed"), new(RoundState.Failed, "Failed")];
 }

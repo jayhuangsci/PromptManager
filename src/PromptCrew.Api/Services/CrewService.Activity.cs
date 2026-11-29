@@ -25,12 +25,12 @@ public sealed partial class CrewService
     public async Task<ActivityPageDto> ActivityPage(Guid projectId, Guid employeeId, int skip, int take, AccessScope actor, CancellationToken ct, Guid? beforeId = null)
     {
         await Project(projectId, actor, ct); await Employee(projectId, employeeId, ct);
-        if (skip < 0 || take is < 1 or > 200) throw new CrewException(400, "invalid_page", "每页须为 1–200 条，起点不能为负数。");
+        if (skip < 0 || take is < 1 or > 200) throw new CrewException(400, "invalid_page", "Page size must be 1–200 and the offset cannot be negative.");
         var query = db.Rounds.AsNoTracking().Where(x => x.ProjectId == projectId && x.EmployeeId == employeeId);
         var total = await query.CountAsync(ct);
         if (beforeId.HasValue)
         {
-            var anchor = await query.SingleOrDefaultAsync(x => x.Id == beforeId, ct) ?? throw Missing("分页节点");
+            var anchor = await query.SingleOrDefaultAsync(x => x.Id == beforeId, ct) ?? throw Missing("Cursor round");
             query = query.Where(x => x.CreatedUtc < anchor.CreatedUtc || x.CreatedUtc == anchor.CreatedUtc && x.Id.CompareTo(anchor.Id) < 0);
         }
         var page = query.OrderByDescending(x => x.CreatedUtc).ThenByDescending(x => x.Id).Skip(skip).Take(take + 1);

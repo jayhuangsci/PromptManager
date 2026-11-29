@@ -27,7 +27,7 @@ internal static class Program
             {
                 try { acquired = instance.WaitOne(0); }
                 catch (AbandonedMutexException) { acquired = true; }
-                if (!acquired) throw new InvalidOperationException("这个工作区已经打开，请使用任务栏中的 PromptCrew 窗口。");
+                if (!acquired) throw new InvalidOperationException("This workspace is already open. Use the PromptCrew window in the taskbar.");
                 Run(options).GetAwaiter().GetResult();
                 return 0;
             }
@@ -35,13 +35,13 @@ internal static class Program
         }
         catch (Exception e)
         {
-            var message = "无法启动 PromptCrew：\n\n" + e.Message;
+            var message = "Could not start PromptCrew:\n\n" + e.Message;
             if (options?.CaptureDirectory is { } capture)
             {
                 Directory.CreateDirectory(capture);
                 File.WriteAllText(Path.Combine(capture, "launch-error.txt"), message);
             }
-            else MessageBoxW(0, message, "PromptCrew 启动失败", 0x10);
+            else MessageBoxW(0, message, "PromptCrew could not start", 0x10);
             return 1;
         }
     }
@@ -51,7 +51,7 @@ internal static class Program
         var apiPath = Path.Combine(options.PackageDirectory, "api", "PromptCrew.Api.exe");
         var desktopPath = Path.Combine(options.PackageDirectory, "desktop", "PromptCrew.Desktop.exe");
         if (!File.Exists(apiPath) || !File.Exists(desktopPath))
-            throw new FileNotFoundException("请先解压完整发布包，并保留 exe 旁的 api、desktop 文件夹。");
+            throw new FileNotFoundException("Extract the entire package and keep the api and desktop folders beside the executable.");
         Directory.CreateDirectory(options.DataDirectory);
         var port = ChoosePort(options.Port);
         var address = "http://127.0.0.1:" + port;
@@ -75,7 +75,7 @@ internal static class Program
         var errorPath = Path.Combine(options.DataDirectory, "api-error-" + suffix + ".log");
         await using var log = File.Create(logPath);
         await using var error = File.Create(errorPath);
-        using var api = Process.Start(apiStart) ?? throw new InvalidOperationException("无法启动本地服务。");
+        using var api = Process.Start(apiStart) ?? throw new InvalidOperationException("Could not start the local service.");
         var readOutput = api.StandardOutput.BaseStream.CopyToAsync(log);
         var readError = api.StandardError.BaseStream.CopyToAsync(error);
         try
@@ -91,10 +91,10 @@ internal static class Program
                 image = Path.Combine(capture, "desktop.png");
                 desktopStart.ArgumentList.Add("--capture"); desktopStart.ArgumentList.Add(image);
             }
-            using var desktop = Process.Start(desktopStart) ?? throw new InvalidOperationException("无法打开桌面界面。");
+            using var desktop = Process.Start(desktopStart) ?? throw new InvalidOperationException("Could not open the desktop application.");
             await desktop.WaitForExitAsync();
-            if (desktop.ExitCode != 0) throw new InvalidOperationException("桌面程序意外退出。服务日志：" + errorPath);
-            if (image != null && !File.Exists(image)) throw new InvalidOperationException("桌面验证没有生成预期截图。");
+            if (desktop.ExitCode != 0) throw new InvalidOperationException("The desktop closed unexpectedly. Service log: " + errorPath);
+            if (image != null && !File.Exists(image)) throw new InvalidOperationException("The desktop did not produce the expected verification screenshot.");
         }
         finally
         {
@@ -130,7 +130,7 @@ internal static class Program
             catch (SocketException) { }
             finally { listener.Stop(); }
         }
-        throw new InvalidOperationException("本机端口不可用，请关闭旧窗口后重新启动，或使用 --port 指定其他端口。");
+        throw new InvalidOperationException("No local port is available. Close an old instance or use --port to choose another port.");
     }
 
     private static async Task Ready(Process api, string address, string keyPath, string errorPath)
@@ -140,7 +140,7 @@ internal static class Program
         var deadline = Stopwatch.StartNew();
         while (deadline.Elapsed < TimeSpan.FromSeconds(25))
         {
-            if (api.HasExited) throw new InvalidOperationException("本地服务启动失败，日志：" + errorPath);
+            if (api.HasExited) throw new InvalidOperationException("The local service could not start. Log: " + errorPath);
             try
             {
                 using var response = await http.GetAsync("/health");
@@ -156,7 +156,7 @@ internal static class Program
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or IOException) { }
             await Task.Delay(150);
         }
-        throw new InvalidOperationException("服务启动超时，日志：" + errorPath);
+        throw new InvalidOperationException("The service took too long to start. Log: " + errorPath);
     }
 }
 
@@ -169,7 +169,7 @@ internal sealed record Options(bool Demo, string PackageDirectory, string DataDi
         string? data = null, capture = null; int? port = null;
         for (var i = 0; i < args.Length; i++)
         {
-            string Value() => ++i < args.Length ? args[i] : throw new ArgumentException("参数缺少值：" + args[i - 1]);
+            string Value() => ++i < args.Length ? args[i] : throw new ArgumentException("Missing argument value: " + args[i - 1]);
             switch (args[i])
             {
                 case "--demo": demo = true; break;
@@ -177,12 +177,12 @@ internal sealed record Options(bool Demo, string PackageDirectory, string DataDi
                 case "--data-directory": data = Value(); break;
                 case "--capture-directory": capture = Value(); break;
                 case "--port":
-                    if (!int.TryParse(Value(), out var parsed) || parsed is < 1024 or > 65535) throw new ArgumentException("端口范围为 1024–65535。");
+                    if (!int.TryParse(Value(), out var parsed) || parsed is < 1024 or > 65535) throw new ArgumentException("Port must be between 1024 and 65535.");
                     port = parsed; break;
-                default: throw new ArgumentException("未知参数：" + args[i]);
+                default: throw new ArgumentException("Unknown argument:" + args[i]);
             }
         }
-        data ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PromptCrew", demo ? "demo" : "personal");
+        data ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PromptCrew", demo ? "demo-en" : "personal");
         return new(demo, Path.GetFullPath(package), Path.GetFullPath(data), capture == null ? null : Path.GetFullPath(capture), port);
     }
 }

@@ -22,7 +22,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase, IDisposable
     private ResultDto? _resultVersion;
     private RoundDto? _compareTarget;
     private bool _busy, _error, _loading, _admin, _disposed;
-    private string _status = "正在连接工作台…", _context = "", _inputDiff = "", _outputDiff = "";
+    private string _status = "Connecting to your workspace…", _context = "", _inputDiff = "", _outputDiff = "";
     private string _searchText = "", _searchTag = "";
     private EmployeeDto? _searchEmployee;
     private Choice<RoundState?>? _searchState;
@@ -70,7 +70,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase, IDisposable
     public ObservableCollection<RoundDto> SearchResults { get; } = [];
     public ObservableCollection<RoundDto> ComparisonOptions { get; } = [];
     public ObservableCollection<RoleTemplate> Templates { get; } = [];
-    public Choice<RoundState?>[] SearchStates { get; } = [new(null, "全部状态"), new(RoundState.PendingOutput, "待输出"), new(RoundState.Completed, "已完成"), new(RoundState.Failed, "失败")];
+    public Choice<RoundState?>[] SearchStates { get; } = [new(null, "All statuses"), new(RoundState.PendingOutput, "Pending output"), new(RoundState.Completed, "Completed"), new(RoundState.Failed, "Failed")];
     public Choice<RoundState>[] ResultStates => Labels.ResultStates;
     public bool IsBusy { get => _busy; private set { if (SetProperty(ref _busy, value)) NotifyState(); } }
     public bool IsAdmin { get => _admin; private set { if (SetProperty(ref _admin, value)) NotifyState(); } }
@@ -89,22 +89,22 @@ public sealed partial class WorkspaceViewModel : ViewModelBase, IDisposable
         && (_draft.PendingRound != null || !HasPending && !string.IsNullOrWhiteSpace(DraftInput));
     public bool CanSaveResult => !IsBusy && _project != null && _round != null
         && (_draft.PendingResult != null || !HasPending && (ResultStatus == RoundState.Failed && !string.IsNullOrWhiteSpace(ResultNote) || !string.IsNullOrWhiteSpace(DraftOutput)));
-    public string SaveRoundLabel => _draft.PendingRound != null ? "重试同一输入" : "保存输入  →";
-    public string SaveResultLabel => _draft.PendingResult != null ? "重试同一结果" : "追加结果版本";
-    public string ProjectSummary => _project == null ? "创建项目，开始组织你的 AI 团队。" : _project.Goal;
-    public string ProjectContext => _project == null ? "" : $"目标\n{_project.Goal}\n\n背景\n{_project.Background}\n\n约束\n{_project.Constraints}";
-    public string EmployeeDescription => _employee == null ? "选择一名员工，查看其职责与基础提示词。" : $"{_employee.Role} · 定义 v{_employee.Version}\n\n{_employee.Responsibilities}\n\n基础提示词\n{_employee.BasePrompt}\n\nSkills · {string.Join(" / ", _employee.Skills)}";
-    public string ChainSummary => _chain == null ? "选择或创建任务链" : $"{_chain.Goal}\n完成标准：{_chain.AcceptanceCriteria}";
-    public string CountLabel => $"{Employees.Count} 名员工 · {Chains.Count} 条任务链 · {_graph?.Nodes.Length ?? 0} 轮记录";
-    public string ParentLabel => _draft.ParentId.HasValue ? "继续自 " + (_graph?.Nodes.FirstOrDefault(x => x.Id == _draft.ParentId) is { } n ? $"#{n.Number:00} {n.EmployeeName}" : _draft.ParentId.ToString()) : "首轮 · 新分支根节点";
-    public string CurrentEmployeeLabel => _employee == null ? "请选择负责员工" : $"本轮员工：{_employee.Name} · {_employee.Role}";
-    public string RevisionLabel => _draft.RevisesId.HasValue ? "这是一个保留原记录的输入修订版本。" : "保存后原始输入保持不变，可继续分支或创建修订。";
-    public string RecordTitle => _round == null ? "选择一轮记录" : $"{_round.Label} · {Labels.State(_round.Status)} · v{_round.Version}";
-    public string RecordMetadata => _round == null ? "" : $"记录 ID  {_round.Id}\n请求 ID  {_round.ClientRequestId}\n{_round.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss} · {_round.Model} · {(_round.Source == EntrySource.Agent ? "Agent 保存" : "手动录入")}\n角色快照 v{_round.EmployeeSnapshot.DefinitionVersion} · {_round.EmployeeSnapshot.Role}\n{_round.EmployeeSnapshot.Responsibilities}\n标签：{string.Join(" / ", _round.Tags)}\n引用：{string.Join(", ", _round.ReferenceRoundIds)}\n备注：{_round.Notes}";
+    public string SaveRoundLabel => _draft.PendingRound != null ? "Retry original prompt" : "Save prompt  →";
+    public string SaveResultLabel => _draft.PendingResult != null ? "Retry original output" : "Append output version";
+    public string ProjectSummary => _project == null ? "Create a project to organize your AI team." : _project.Goal;
+    public string ProjectContext => _project == null ? "" : $"Goal\n{_project.Goal}\n\nBackground\n{_project.Background}\n\nConstraints\n{_project.Constraints}";
+    public string EmployeeDescription => _employee == null ? "Select an employee to view their responsibilities and base prompt." : $"{_employee.Role} · definition v{_employee.Version}\n\n{_employee.Responsibilities}\n\nBase prompt\n{_employee.BasePrompt}\n\nSkills · {string.Join(" / ", _employee.Skills)}";
+    public string ChainSummary => _chain == null ? "Select or create a task" : $"{_chain.Goal}\nAcceptance criteria: {_chain.AcceptanceCriteria}";
+    public string CountLabel => $"{Employees.Count} employees · {Chains.Count} tasks · {_graph?.Nodes.Length ?? 0} rounds";
+    public string ParentLabel => _draft.ParentId.HasValue ? "Continue from " + (_graph?.Nodes.FirstOrDefault(x => x.Id == _draft.ParentId) is { } n ? $"#{n.Number:00} {n.EmployeeName}" : _draft.ParentId.ToString()) : "First round · new branch root";
+    public string CurrentEmployeeLabel => _employee == null ? "Select the responsible employee" : $"Employee: {_employee.Name} · {_employee.Role}";
+    public string RevisionLabel => _draft.RevisesId.HasValue ? "This input revision will preserve the original record." : "Saved inputs stay unchanged. Continue a branch or create a revision.";
+    public string RecordTitle => _round == null ? "Select a round" : $"{_round.Label} · {Labels.State(_round.Status)} · v{_round.Version}";
+    public string RecordMetadata => _round == null ? "" : $"Record ID  {_round.Id}\nRequest ID  {_round.ClientRequestId}\n{_round.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss} · {_round.Model} · {(_round.Source == EntrySource.Agent ? "Agent entry" : "Manual entry")}\nRole snapshot v{_round.EmployeeSnapshot.DefinitionVersion} · {_round.EmployeeSnapshot.Role}\n{_round.EmployeeSnapshot.Responsibilities}\nTags: {string.Join(" / ", _round.Tags)}\nReferences: {string.Join(", ", _round.ReferenceRoundIds)}\nNotes: {_round.Notes}";
     public string RecordInput => _round?.Input ?? "";
     public string RecordBasePrompt => _round?.EmployeeSnapshot.BasePrompt ?? "";
-    public string HistoricalOutput => _resultVersion?.Output ?? "此轮尚未补充输出。";
-    public string HistoricalNote => _resultVersion == null ? "" : $"v{_resultVersion.Version} · {Labels.State(_resultVersion.Status)} · {_resultVersion.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}\n{_resultVersion.Note}\n成果：{string.Join("\n", _resultVersion.Artifacts)}";
+    public string HistoricalOutput => _resultVersion?.Output ?? "No output has been added to this round yet.";
+    public string HistoricalNote => _resultVersion == null ? "" : $"v{_resultVersion.Version} · {Labels.State(_resultVersion.Status)} · {_resultVersion.CreatedUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}\n{_resultVersion.Note}\nArtifacts: {string.Join("\n", _resultVersion.Artifacts)}";
     public string CompiledContext { get => _context; private set => SetProperty(ref _context, value); }
     public string InputDiff { get => _inputDiff; private set => SetProperty(ref _inputDiff, value); }
     public string OutputDiff { get => _outputDiff; private set => SetProperty(ref _outputDiff, value); }
@@ -158,7 +158,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase, IDisposable
     private async Task RefreshAll()
     {
         var session = await Read(ct => _api.Session(ct)); IsAdmin = session.IsAdmin;
-        ConnectionState = "已连接";
+        ConnectionState = "Connected";
         Replace(Templates, await Read(ct => _api.Templates(ct)));
         var old = _project?.Id ?? _settings.ProjectId;
         var projects = await Read(ct => _api.Projects(ct));
@@ -166,7 +166,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase, IDisposable
         try { Replace(Projects, projects); SelectedProject = Projects.FirstOrDefault(x => x.Id == old) ?? Projects.FirstOrDefault(); }
         finally { _loading = false; }
         await LoadProject(); Persist();
-        Status = "已连接 · " + session.Name + " · 草稿保存在此设备";
+        Status = "Connected · " + session.Name + " · Drafts saved on this device";
     }
     private async Task LoadProject()
     {
@@ -231,7 +231,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase, IDisposable
             else if (_graph.Nodes.LastOrDefault(x => x.EmployeeId == _employee?.Id) is { } last) await SelectRoundCore(last.Id);
         }
         else { _graph = null; Roots.Clear(); }
-        ComparisonOptions.Clear(); ComparisonTarget = null; CompiledContext = ""; ContextHeading = "当前分支上下文"; NotifyDraft(); NotifyState(); Persist();
+        ComparisonOptions.Clear(); ComparisonTarget = null; CompiledContext = ""; ContextHeading = "Current branch context"; NotifyDraft(); NotifyState(); Persist();
     }
     private async Task ReloadGraph(Guid? select = null)
     {
@@ -304,7 +304,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase, IDisposable
         if (_disposed) return;
         _saveTimer.Stop();
         try { _settings.Save(); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { HasError = true; Status = "草稿未能写入设备：" + e.Message; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { HasError = true; Status = "Could not save drafts on this device: " + e.Message; }
     }
     private void PersistRequired() { _saveTimer.Stop(); _settings.Save(); }
     public void Dispose() { if (_disposed) return; Persist(); _disposed = true; _operationSource?.Cancel(); _saveTimer.Stop(); _api.Dispose(); }

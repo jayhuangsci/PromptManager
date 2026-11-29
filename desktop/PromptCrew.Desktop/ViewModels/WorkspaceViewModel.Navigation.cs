@@ -10,7 +10,7 @@ public sealed partial class WorkspaceViewModel
     private EmployeeDto? _activeEmployee;
     private ActivityDto[] _activities = [];
     private readonly Dictionary<Guid, ChainDto[]> _employeeTasks = [];
-    private string _contextHeading = "当前分支上下文";
+    private string _contextHeading = "Current branch context";
     public string ContextHeading { get => _contextHeading; private set => SetProperty(ref _contextHeading, value); }
     private readonly Dictionary<Guid, Guid> _employeeChains = [];
     public event Action? OverviewShown;
@@ -22,19 +22,19 @@ public sealed partial class WorkspaceViewModel
     public bool IsEmployeeWorkspace => !_overview;
     public EmployeeDto? ActiveEmployee => _activeEmployee;
     public EmployeeTimeline? ActiveTimeline => EmployeeTimelines.FirstOrDefault(x => x.Id == _activeEmployee?.Id);
-    public string WorkspaceTitle => _activeEmployee?.Name ?? "员工工作区";
-    public string WorkspaceRole => _activeEmployee == null ? "" : $"{_activeEmployee.Role} · {(ActiveTimeline?.Cards.Count ?? 0)} 轮工作记录";
+    public string WorkspaceTitle => _activeEmployee?.Name ?? "Employee workspace";
+    public string WorkspaceRole => _activeEmployee == null ? "" : $"{_activeEmployee.Role} · {(ActiveTimeline?.Cards.Count ?? 0)} rounds";
     public string ActiveResponsibilities => _activeEmployee?.Responsibilities ?? "";
     public string ActiveBasePrompt => _activeEmployee?.BasePrompt ?? "";
     public string ActiveSkills => string.Join(" / ", _activeEmployee?.Skills ?? []);
-    public string OverviewTitle => _project?.Name ?? "项目总览";
-    public string OverviewSummary => $"{Employees.Count} 名员工 · {Chains.Count} 条任务链 · {EmployeeTimelines.Sum(x => x.Total)} 轮工作记录";
+    public string OverviewTitle => _project?.Name ?? "Project overview";
+    public string OverviewSummary => $"{Employees.Count} employees · {Chains.Count} { (Chains.Count == 1 ? "task" : "tasks") } · {EmployeeTimelines.Sum(x => x.Total)} rounds";
     public bool HasTeam => EmployeeTimelines.Count > 0;
     public bool HasNoTeam => !HasTeam;
     public bool HasNoProject => !HasProject;
     public ChainDto[] ParticipatingChains => _activeEmployee == null ? [] : _employeeTasks.GetValueOrDefault(_activeEmployee.Id) ?? [];
     public bool HasParticipatingChains => ParticipatingChains.Length > 0;
-    public string RecordRelations => _round == null ? "" : $"所属任务：{Chains.FirstOrDefault(x => x.Id == _round.ChainId)?.Name}\n父节点：{(_round.ParentRoundId?.ToString() ?? "首轮")}\n输入修订自：{(_round.RevisesRoundId?.ToString() ?? "无")}\n引用轮次：{( _round.ReferenceRoundIds.Length == 0 ? "无" : string.Join(", ", _round.ReferenceRoundIds))}";
+    public string RecordRelations => _round == null ? "" : $"Task: {Chains.FirstOrDefault(x => x.Id == _round.ChainId)?.Name}\nParent: {(_round.ParentRoundId?.ToString() ?? "First round")}\nRevises: {(_round.RevisesRoundId?.ToString() ?? "None")}\nReferences: {( _round.ReferenceRoundIds.Length == 0 ? "None" : string.Join(", ", _round.ReferenceRoundIds))}";
     public RelayCommand OverviewCommand { get; private set; } = null!;
     public RelayCommand ResumeWorkCommand { get; private set; } = null!;
     public RelayCommand OpenEmployeeCommand { get; private set; } = null!;
@@ -105,12 +105,12 @@ public sealed partial class WorkspaceViewModel
         var records = lane.Cards.Select(x => x.Record).Concat(page.Items).DistinctBy(x => x.Id).ToArray();
         EmployeeTimelines[EmployeeTimelines.IndexOf(lane)] = new(lane.Employee, records, page.Total, page.NextCursor);
         _activities = EmployeeTimelines.SelectMany(x => x.Cards).Select(x => x.Record).OrderBy(x => x.CreatedUtc).ThenBy(x => x.Id).ToArray();
-        NotifyNavigation(); Status = "已加载更早的工作记录。";
+        NotifyNavigation(); Status = "Earlier rounds loaded.";
     });
     public Task OpenEmployeeAsync(Guid id) => NavigateAsync(async () =>
     {
-        var employee = Employees.FirstOrDefault(x => x.Id == id) ?? throw new InvalidOperationException("员工不属于当前项目。");
-        if (HasPending && employee.Id != _employee?.Id) throw new InvalidOperationException("请先确认待保存的请求，再切换员工。");
+        var employee = Employees.FirstOrDefault(x => x.Id == id) ?? throw new InvalidOperationException("This employee does not belong to the current project.");
+        if (HasPending && employee.Id != _employee?.Id) throw new InvalidOperationException("Confirm the pending save before switching employees.");
         if (_activeEmployee?.Id != id)
         {
             Persist(); SetActiveEmployee(employee);
@@ -128,7 +128,7 @@ public sealed partial class WorkspaceViewModel
         if (_project == null) return;
         var row = await Read(ct => _api.Round(_project.Id, id, ct));
         if (HasPending && (_employee?.Id != row.EmployeeId || _chain?.Id != row.ChainId))
-            throw new InvalidOperationException("请先确认待保存请求，再打开其他员工或任务链。");
+            throw new InvalidOperationException("Confirm the pending save before opening another employee or task.");
         if (_activeEmployee?.Id != row.EmployeeId || _chain?.Id != row.ChainId)
         {
             Persist(); SetActiveEmployee(Employees.FirstOrDefault(x => x.Id == row.EmployeeId));
@@ -145,7 +145,7 @@ public sealed partial class WorkspaceViewModel
         if (_project == null || _round == null) return;
         var context = await Read(ct => _api.Context(_project.Id, _round.ChainId, _round.EmployeeId, _round.Id, ct: ct));
         CompiledContext = context.CompiledContext;
-        ContextHeading = "本轮上下文 · " + _round.Label;
-        Status = $"此轮上下文：{context.Ancestors.Length} 条祖先及当前记录，{context.References.Length} 个显式引用。";
+        ContextHeading = "Round context · " + _round.Label;
+        Status = $"Round context: {context.Ancestors.Length} ancestors including this round, {context.References.Length} explicit references.";
     }
 }

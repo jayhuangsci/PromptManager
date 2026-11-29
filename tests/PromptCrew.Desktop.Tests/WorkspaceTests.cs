@@ -222,7 +222,7 @@ public sealed class WorkspaceTests
     private static async Task VerifyQuickCapture()
     {
         using var app = new CrewFixture(); using var api = new CrewClient(app.Admin());
-        var project = await api.SaveProject(null, new() { Name = "快捷记录验收" });
+        var project = await api.SaveProject(null, new() { Name = "Quick Capture Demo" });
         var team = new List<EmployeeDto>();
         foreach (var t in RoleTemplates.All.Take(2)) team.Add(await api.SaveEmployee(project.Id, null, new()
         { Name = t.Name, Role = t.Role, Responsibilities = t.Responsibilities, BasePrompt = t.BasePrompt }));
@@ -248,7 +248,7 @@ public sealed class WorkspaceTests
                 window.Capture(Path.Combine(directory, name + ".png"));
             }
             await CaptureStep("quick-01-open");
-            vm.NewTaskName = "快速创建任务"; vm.DraftInput = "程序员实现战斗原型"; vm.Persist();
+            vm.NewTaskName = "Combat Prototype"; vm.DraftInput = "Implement the combat prototype. Verify shield overflow, energy costs, and win conditions."; vm.Persist();
             await CaptureStep("quick-02-input");
             var save = Visuals(window).OfType<Button>().Single(b => ReferenceEquals(b.Command, vm.SaveQuickCommand));
             Assert.True(save.Command!.CanExecute(null)); save.Command.Execute(null); save.Command.Execute(null);
@@ -260,13 +260,13 @@ public sealed class WorkspaceTests
             Assert.Single((await api.Search(project.Id, new())).Items);
             await CaptureStep("quick-03-saved");
             await vm.OpenQuickCaptureAsync(team[1].Id); Assert.Equal(row.Id, vm.Settings.Drafts.Values.Single(d => d.EmployeeId == team[1].Id && d.ParentId != null).ParentId);
-            vm.DraftInput = "继续实现技能冷却"; handler.FailNext = true;
+            vm.DraftInput = "Add skill cooldowns and test their timing boundaries."; handler.FailNext = true;
             await Execute(vm.SaveQuickCommand, vm, expectError: true);
             var pending = vm.Settings.Drafts.Values.Single(d => d.PendingRound != null).PendingRound!;
             await Execute(vm.ResolvePendingCommand, vm); Assert.True(vm.HasPending);
             Assert.False(vm.ReleasePendingCommand.CanExecute(null)); // A 404 cannot rule out a late commit.
             Assert.Equal(pending.ClientRequestId, vm.Settings.Drafts.Values.Single(d => d.PendingRound != null).PendingRound!.ClientRequestId);
-            Assert.Equal("继续实现技能冷却", vm.DraftInput); vm.Persist();
+            Assert.Equal("Add skill cooldowns and test their timing boundaries.", vm.DraftInput); vm.Persist();
             window.Close();
         }
         using (var restored = new WorkspaceViewModel(DesktopSettings.Load(file), new CrewClient(app.Admin())))

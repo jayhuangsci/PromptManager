@@ -9,7 +9,7 @@ public sealed record StorageSettings(string DirectoryPath, bool Demo)
     {
         var demo = config.GetValue<bool>("PromptCrew:DemoMode");
         var path = config["PromptCrew:DataDirectory"] ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PromptCrew", demo ? "demo" : "personal");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PromptCrew", demo ? "demo-en" : "personal");
         path = Path.GetFullPath(path);
         Directory.CreateDirectory(path);
         return new(path, demo);
@@ -33,7 +33,7 @@ public sealed record StorageSettings(string DirectoryPath, bool Demo)
             }
             token = File.ReadAllText(path).Trim();
         }
-        if (token.Length is < 32 or > 256 || token.Any(char.IsControl)) throw new InvalidOperationException("管理员密钥应为 32–256 个非控制字符。");
+        if (token.Length is < 32 or > 256 || token.Any(char.IsControl)) throw new InvalidOperationException("The administrator key must contain 32–256 non-control characters.");
         return new(token);
     }
 }

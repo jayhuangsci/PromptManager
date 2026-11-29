@@ -61,7 +61,7 @@ public sealed class DesktopSettings
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
-            defaults.Warning = "原草稿设置无法读取，文件已保留。本次恢复将使用新的设置文件。";
+            defaults.Warning = "Draft settings could not be read. The original file was preserved; recovery will use a new settings file.";
             defaults.FilePath += ".recovered-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss") + ".json";
         }
         return defaults;

@@ -5,7 +5,7 @@
   <DataTemplate DataType="{x:Type core:ChainDto}"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate>
   <DataTemplate DataType="{x:Type core:RoleTemplate}"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate>
   <DataTemplate DataType="{x:Type core:RoundDto}"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/></DataTemplate>
-  <DataTemplate DataType="{x:Type core:ResultDto}"><TextBlock Text="{Binding Version,StringFormat=结果版本 v{0}}"/></DataTemplate>
+  <DataTemplate DataType="{x:Type core:ResultDto}"><TextBlock Text="{Binding Version,StringFormat=Output version v{0}}"/></DataTemplate>
 <BooleanToVisibilityConverter x:Key="Visible"/>
   <vm:InverseBooleanConverter x:Key="Inverse"/>
   <Style x:Key="HistoryList" TargetType="ListBox">
@@ -35,7 +35,7 @@
     <Ellipse Fill="#92AF6A" Width="7" Height="7" VerticalAlignment="Top" Margin="0,24,0,0"/>
     <Button Grid.Column="1" Style="{StaticResource ActivityButton}" Command="{Binding DataContext.OpenActivityCommand,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding Id}" AutomationProperties.Name="{Binding AccessibleName}">
      <StackPanel>
-      <DockPanel Margin="0,0,0,9"><TextBlock DockPanel.Dock="Right" Text="{Binding Time}" FontSize="10" Foreground="#829276"/><TextBlock Text="{Binding Marker,StringFormat=记录 {0}}" FontSize="10" Foreground="#829276"/></DockPanel>
+      <DockPanel Margin="0,0,0,9"><TextBlock DockPanel.Dock="Right" Text="{Binding Time}" FontSize="10" Foreground="#829276"/><TextBlock Text="{Binding Marker,StringFormat=ROUND {0}}" FontSize="10" Foreground="#829276"/></DockPanel>
       <TextBlock Text="{Binding Title}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="38" LineHeight="18" FontSize="13" FontWeight="SemiBold"/>
       <TextBlock Text="{Binding SummaryLabel}" FontSize="10" Foreground="#8C9A80" Margin="0,11,0,4"/>
       <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="48" LineHeight="16" FontSize="11" Foreground="#5C7050"/>
@@ -43,7 +43,7 @@
       <TextBlock Text="{Binding Revision}" Foreground="#768C5D" FontSize="10" Margin="0,7,0,0" Visibility="{Binding HasRevision,Converter={StaticResource Visible}}"/>
      </StackPanel>
     </Button>
-    <Expander Grid.Column="1" Grid.Row="1" Header="展开本轮摘要" FontSize="11" Foreground="#73816A" Margin="10,7,0,0"><StackPanel ui:Motion.Enabled="True" Margin="0,10,8,4"><TextBlock Text="{Binding Record.InputPreview}" TextWrapping="Wrap" FontSize="12"/><TextBlock Text="{Binding Record.OutputPreview}" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0"/><TextBlock Text="点击上方卡片查看完整输入、输出与版本。" Style="{StaticResource Caption}" Margin="0,8,0,0"/></StackPanel></Expander>
+    <Expander Grid.Column="1" Grid.Row="1" Header="Expand preview" FontSize="11" Foreground="#73816A" Margin="10,7,0,0"><StackPanel ui:Motion.Enabled="True" Margin="0,10,8,4"><TextBlock Text="{Binding Record.InputPreview}" TextWrapping="Wrap" FontSize="12"/><TextBlock Text="{Binding Record.OutputPreview}" TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0"/><TextBlock Text="Open the card for the full prompt, output, and versions." Style="{StaticResource Caption}" Margin="0,8,0,0"/></StackPanel></Expander>
    </Grid>
   </DataTemplate>
 </ResourceDictionary>

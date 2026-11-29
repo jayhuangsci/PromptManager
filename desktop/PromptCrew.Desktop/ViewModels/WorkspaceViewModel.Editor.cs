@@ -9,7 +9,7 @@ public sealed partial class WorkspaceViewModel
     private int _leftOutputVersion, _rightOutputVersion;
     public int LeftOutputVersion { get => _leftOutputVersion; set => SetProperty(ref _leftOutputVersion, value); }
     public int RightOutputVersion { get => _rightOutputVersion; set => SetProperty(ref _rightOutputVersion, value); }
-    private static Choice<int>[] OutputVersions(RoundDto? round) => new[] { new Choice<int>(0, "最新输出"), new Choice<int>(1, "v1 · 尚未输出") }
+    private static Choice<int>[] OutputVersions(RoundDto? round) => new[] { new Choice<int>(0, "Latest output"), new Choice<int>(1, "v1 · No output yet") }
         .Concat((round?.Results ?? []).Select(x => new Choice<int>(x.Version, $"v{x.Version} · {Labels.State(x.Status)}"))).ToArray();
     public Choice<int>[] LeftOutputVersions => OutputVersions(_compareTarget);
     public Choice<int>[] RightOutputVersions => OutputVersions(_round);
@@ -42,7 +42,7 @@ public sealed partial class WorkspaceViewModel
             SelectedEmployee = Employees.FirstOrDefault(x => x.Id == _round.EmployeeId);
         }
         NotifyDraft(); ScheduleSave();
-        Status = revise ? "已复制到新草稿；保存会创建新轮次，保留原输入。" : "已选定父节点。可切换员工，编写下一轮提示词。";
+        Status = revise ? "Copied to a draft. Saving creates a new round and preserves the original input." : "Parent selected. Choose an employee and write the next prompt.";
     }
     public async Task ContinueSelectedAsync(bool revise = false)
     {
@@ -54,9 +54,9 @@ public sealed partial class WorkspaceViewModel
         if (_draft.PendingRound == null)
         {
             _draft.RoundAttempted = _draft.RoundRejected = false;
-            var references = Split(DraftReferences).Select(s => Guid.TryParse(s, out var id) ? id : throw new ArgumentException("成果引用须填写轮次 GUID，以逗号或换行分隔。")).ToArray();
+            var references = Split(DraftReferences).Select(s => Guid.TryParse(s, out var id) ? id : throw new ArgumentException("Enter referenced round IDs, separated by commas or new lines.")).ToArray();
             _draft.PendingRound = new RoundInput { ClientRequestId = Guid.NewGuid(), EmployeeId = _employee.Id,
-                ParentRoundId = _draft.ParentId, RevisesRoundId = _draft.RevisesId, Input = Rules.Text(DraftInput, "原始提示词", 100000, true),
+                ParentRoundId = _draft.ParentId, RevisesRoundId = _draft.RevisesId, Input = Rules.Text(DraftInput, "Prompt", 100000, true),
                 Model = DraftModel, Tags = Split(DraftTags), ReferenceRoundIds = references, Notes = DraftNotes, Source = EntrySource.Manual,
                 ExpectedEmployeeVersion = _employee.Version };
         }
@@ -70,7 +70,7 @@ public sealed partial class WorkspaceViewModel
         _draft.PendingRound = null; _draft.Input = ""; _draft.Notes = ""; _draft.RevisesId = null; _draft.ParentId = saved.Round.Id;
         PersistRequired(); ApplySavedRound(saved.Round); NotifyDraft();
         await RefreshSavedGraph(saved.Round.Id);
-        Status = "输入已保存 · " + saved.Round.Id + (saved.Replayed ? " · 已确认原请求，无重复记录" : "");
+        Status = "Prompt saved · " + saved.Round.Id + (saved.Replayed ? " · Original request confirmed; no duplicate created" : "");
     }
     private async Task SaveResult()
     {
@@ -92,12 +92,12 @@ public sealed partial class WorkspaceViewModel
         _draft.PendingResult = null; _draft.PendingResultRoundId = null; _draft.ResultNote = "";
         PersistRequired(); ApplySavedRound(saved.Round); NotifyDraft();
         await RefreshSavedGraph(saved.Round.Id);
-        Status = $"结果版本 v{saved.Round.Version} 已追加，历史版本保留。";
+        Status = $"Output version v{saved.Round.Version} appended. Previous versions are preserved.";
     }
     private async Task ResolvePending()
     {
         if (_project == null) return;
-        if (_draft.NewTaskId != null) { Status = "新任务请求已保留，请在快速记录面板重试保存。"; return; }
+        if (_draft.NewTaskId != null) { Status = "The task creation request is preserved. Retry from the quick capture panel."; return; }
         if (_draft.PendingRound != null)
         {
             RoundDto? saved = null;
@@ -107,9 +107,9 @@ public sealed partial class WorkspaceViewModel
             {
                 _draft.PendingRound = null;
                 _draft.Input = ""; _draft.ParentId = saved.Id; _draft.RevisesId = null;
-                await ReloadGraph(saved.Id); Status = "已找到原请求的记录，保存已确认。";
+                await ReloadGraph(saved.Id); Status = "The original record was found. Save confirmed.";
             }
-            else Status = "服务中未找到该请求。草稿和原请求 ID 保留，请重试同一输入。";
+            else Status = "Request not found yet. The draft and original ID are preserved; retry the same prompt.";
         }
         if (_draft.PendingResult != null && _draft.PendingResultRoundId.HasValue)
         {
@@ -117,7 +117,7 @@ public sealed partial class WorkspaceViewModel
             var exists = row.Results.Any(x => x.ClientRequestId == _draft.PendingResult.ClientRequestId);
             if (exists) { _draft.PendingResult = null; _draft.PendingResultRoundId = null; }
             await SelectRoundCore(row.Id);
-            Status = exists ? "已找到原结果版本，保存已确认。" : "服务中未找到该结果请求。原请求 ID 保留，可重试同一结果。";
+            Status = exists ? "The original output version was found. Save confirmed." : "Output request not found yet. Retry the same output with its preserved ID.";
         }
         PersistRequired(); NotifyDraft();
     }
@@ -140,26 +140,26 @@ public sealed partial class WorkspaceViewModel
     {
         try { await ReloadGraph(roundId); }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or CrewApiException)
-        { ConnectionState = "记录已保存 · 刷新待重试"; }
+        { ConnectionState = "Saved · refresh pending"; }
     }
     private async Task LoadContext()
     {
         if (_project == null || _chain == null || _employee == null) return;
-        var refs = Split(DraftReferences).Select(s => Guid.TryParse(s, out var id) ? id : throw new ArgumentException("成果引用须填写有效轮次 GUID。")).ToArray();
+        var refs = Split(DraftReferences).Select(s => Guid.TryParse(s, out var id) ? id : throw new ArgumentException("Enter valid round IDs for references.")).ToArray();
         var context = await Read(ct => _api.Context(_project.Id, _chain.Id, _employee.Id, _draft.ParentId, refs, ct));
         CompiledContext = context.CompiledContext;
-        ContextHeading = "草稿上下文 · " + ParentLabel;
-        Status = $"已提取 {context.Ancestors.Length} 个祖先节点和 {context.References.Length} 个显式引用；不包含兄弟分支。";
+        ContextHeading = "Draft context · " + ParentLabel;
+        Status = $"Loaded {context.Ancestors.Length} ancestors and {context.References.Length} explicit references; sibling branches are excluded.";
     }
     private async Task Search()
     {
         if (_project == null) return;
         var page = await Read(ct => _api.Search(_project.Id, new(SearchText, SearchEmployee?.Id, null, SearchTag, SearchState?.Value, 0, 200), ct));
         Replace(SearchResults, page.Items);
-        Status = $"找到 {page.Total} 轮记录" + (page.Total > page.Items.Length ? $"，当前显示前 {page.Items.Length} 轮。" : "。");
+        Status = $"Found {page.Total} rounds" + (page.Total > page.Items.Length ? $"; showing the first {page.Items.Length}." : ".");
     }
     public Task OpenRoundAsync(RoundDto row) => _project?.Id == row.ProjectId ? OpenActivityAsync(row.Id)
-        : RunAsync(() => throw new InvalidOperationException("请先切换到记录所属项目。"));
+        : RunAsync(() => throw new InvalidOperationException("Switch to the record's project first."));
     public async Task PrepareComparisonAsync()
     {
         if (_project == null) return;
@@ -178,6 +178,6 @@ public sealed partial class WorkspaceViewModel
         var result = await Read(ct => _api.Compare(_project.Id, _compareTarget.Id, _round.Id,
             LeftOutputVersion == 0 ? null : LeftOutputVersion, RightOutputVersion == 0 ? null : RightOutputVersion, ct));
         InputDiff = result.InputDiff; OutputDiff = result.OutputDiff;
-        Status = $"比较 {_compareTarget.Label} v{result.LeftOutputVersion} → {_round.Label} v{result.RightOutputVersion}。";
+        Status = $"Compare {_compareTarget.Label} v{result.LeftOutputVersion} → {_round.Label} v{result.RightOutputVersion}.";
     }
 }

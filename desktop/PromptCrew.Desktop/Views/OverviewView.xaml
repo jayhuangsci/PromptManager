@@ -1,10 +1,10 @@
 <UserControl x:Class="PromptCrew.Desktop.Views.OverviewView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
  <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
   <StackPanel Margin="2,0,0,20">
-   <TextBlock Text="项目总览" FontSize="11" Foreground="#6B805B" Margin="0,0,0,7"/>
+   <TextBlock Text="Project overview" FontSize="11" Foreground="#6B805B" Margin="0,0,0,7"/>
    <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding OverviewSummary}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="20,0,0,0"/><TextBlock Text="{Binding OverviewTitle}" FontSize="27" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></DockPanel>
    <TextBlock Text="{Binding ProjectSummary}" Style="{StaticResource Caption}" FontSize="12" MaxHeight="36" Margin="0,9,0,0"/>
-   <TextBlock Text="每列是一名员工的工作记录，按时间从上到下连接。点击卡片查看完整内容。" Style="{StaticResource Caption}" Margin="0,9,0,0"/>
+   <TextBlock Text="Each column follows one employee, from earlier work to later work. Open a card for full details." Style="{StaticResource Caption}" Margin="0,9,0,0"/>
   </StackPanel>
   <ScrollViewer Grid.Row="1" x:Name="HistoryScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" PanningMode="HorizontalOnly" Visibility="{Binding HasTeam,Converter={StaticResource Visible}}">
    <ItemsControl ItemsSource="{Binding EmployeeTimelines}" Margin="0,0,0,12">
@@ -18,14 +18,14 @@
        </Grid>
       </Button>
       <ListBox Grid.Row="1" ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource ActivityCardTemplate}" Style="{StaticResource HistoryList}"/>
-      <Button Grid.Row="2" Content="加载更早记录" Command="{Binding DataContext.LoadOlderCommand,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding Id}" Style="{StaticResource Quiet}" Visibility="{Binding HasMore,Converter={StaticResource Visible}}"/>
-      <Border Grid.Row="1" VerticalAlignment="Top" Background="#EDF1E7" CornerRadius="9" Padding="18" Margin="18,0,0,0" Visibility="{Binding IsEmpty,Converter={StaticResource Visible}}"><TextBlock Text="暂无记录。点击左侧员工旁的 +，记录第一轮提示词。" Style="{StaticResource Caption}"/></Border>
+      <Button Grid.Row="2" Content="Load earlier rounds" Command="{Binding DataContext.LoadOlderCommand,RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding Id}" Style="{StaticResource Quiet}" Visibility="{Binding HasMore,Converter={StaticResource Visible}}"/>
+      <Border Grid.Row="1" VerticalAlignment="Top" Background="#EDF1E7" CornerRadius="9" Padding="18" Margin="18,0,0,0" Visibility="{Binding IsEmpty,Converter={StaticResource Visible}}"><TextBlock Text="No rounds yet. Click + beside the employee to record the first prompt." Style="{StaticResource Caption}"/></Border>
      </Grid>
     </DataTemplate></ItemsControl.ItemTemplate>
    </ItemsControl>
   </ScrollViewer>
   <Border Grid.Row="1" Style="{StaticResource Card}" Visibility="{Binding HasNoTeam,Converter={StaticResource Visible}}">
-   <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460"><TextBlock Text="把团队的工作过程留在这里" FontSize="23" FontWeight="SemiBold"/><TextBlock Text="创建项目和员工后，每次保存的提示词与成果都会进入对应员工的历史链。" Style="{StaticResource Caption}" FontSize="13" Margin="0,16,0,20"/><StackPanel Orientation="Horizontal"><Button Content="创建项目" Command="{Binding NewProjectCommand}" Style="{StaticResource Primary}"/><Button Content="添加员工" Command="{Binding NewEmployeeCommand}" Margin="12,0,0,0"/></StackPanel></StackPanel>
+   <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460"><TextBlock Text="Give your team's work a history" FontSize="23" FontWeight="SemiBold"/><TextBlock Text="Create a project and add employees. Saved prompts and outputs appear in each employee's history." Style="{StaticResource Caption}" FontSize="13" Margin="0,16,0,20"/><StackPanel Orientation="Horizontal"><Button Content="Create project" Command="{Binding NewProjectCommand}" Style="{StaticResource Primary}"/><Button Content="Add employee" Command="{Binding NewEmployeeCommand}" Margin="12,0,0,0"/></StackPanel></StackPanel>
   </Border>
  </Grid>
 </UserControl>

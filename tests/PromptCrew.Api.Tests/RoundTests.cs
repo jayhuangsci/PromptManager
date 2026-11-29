@@ -104,7 +104,7 @@ public class RoundTests
         var comparisonUrl = $"/api/projects/{p.Id}/compare?left={round.Id}&right={round.Id}&leftVersion=2&rightVersion=3";
         var historical = await (await c.GetAsync(comparisonUrl)).Read<ComparisonDto>();
         Assert.Equal(2, historical.LeftOutputVersion); Assert.Equal(3, historical.RightOutputVersion);
-        Assert.Equal("内容相同", historical.InputDiff); Assert.Contains("+ 完成的代码", historical.OutputDiff);
+        Assert.Equal("No changes", historical.InputDiff); Assert.Contains("+ 完成的代码", historical.OutputDiff);
         Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync(comparisonUrl.Replace("leftVersion=2", "leftVersion=99"))).StatusCode);
         var replay = await (await c.PostAsJsonAsync(url, second, CrewJson.Options)).Read<RoundSaved>();
         Assert.True(replay.Replayed); Assert.Equal(2, replay.Round.Results.Length);
@@ -197,7 +197,7 @@ public class RoundTests
     [Fact]
     public void TextComparisonPreservesReadableUnicodeChangesAndHandlesEqualInputs()
     {
-        Assert.Equal("内容相同", TextComparison.Diff("相同\r\n内容", "相同\n内容"));
+        Assert.Equal("No changes", TextComparison.Diff("相同\r\n内容", "相同\n内容"));
         var diff = TextComparison.Diff("共同\n旧规则\n尾部", "共同\n新规则\n尾部");
         Assert.Contains("− 旧规则", diff); Assert.Contains("+ 新规则", diff); Assert.Contains("  共同", diff);
     }
