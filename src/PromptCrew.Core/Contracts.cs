@@ -6,7 +6,7 @@ namespace PromptCrew.Core;
 public enum ProjectState { Active, Paused, Archived }
 public enum ChainState { Active, Completed, Archived }
 public enum RoundState { PendingOutput, Completed, Failed }
-public enum EntrySource { Manual, Agent }
+public enum EntrySource { Manual, Agent, Codex }
 
 public static class CrewJson
 {

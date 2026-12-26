@@ -1,5 +1,11 @@
 # Review and verification — quick capture
 
+## Codex text-sync review
+
+The initial bridge preserves user text, freezes its HTTP payload before attempting a round save, serializes queue drains, and keeps pending inputs after network or authentication failures. Destination identity prevents reusing a queue for another project or employee. Input identity includes the text because different steering prompts can share an active Codex turn ID. Receipts suppress duplicate callbacks; recovering an older receipt does not move the conversation parent backward. Imported employee metadata is explicitly distinguished from a role actually used by Codex.
+
+Nine regressions and a real Windows PowerShell 5.1/HTTP check cover these paths. The wrapper emits no successful stdout into model context and does not read transcripts. Existing hooks are preserved, and generated hook paths remain local. First-time Codex trust is deliberately left to the user's review. Updated totals are 57 API/client/tool + 1 WPF + 49 legacy tests (107); earlier dated sections retain their historical counts. See [Codex text sync](promptcrew-codex-sync.md).
+
 Reviewed from `26b628a979d5a260a861e588bbe2769f8514d233` against the [acceptance spec](promptcrew-improvement-spec.md). Standards and specification reviews were independent. Findings below describe demonstrated failure cases and their final fixes. Formatting and compiler warnings are checked by tooling.
 
 ## Standards axis

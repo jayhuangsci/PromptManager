@@ -10,7 +10,7 @@ public sealed class CrewApiException(int status, string code, string message) : 
     public int Status { get; } = status;
     public string Code { get; } = code;
 }
-public sealed record SessionDto(bool IsAdmin, string Name, Guid[] ProjectIds);
+public sealed record SessionDto(bool IsAdmin, string Name, Guid[] ProjectIds, bool SupportsCodexTextSync = false);
 public sealed class CrewClient : IDisposable
 {
     private readonly HttpClient _http;

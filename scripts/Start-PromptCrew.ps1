@@ -39,6 +39,22 @@ try {
     $env:PROMPTCREW_API_URL = $baseUrl
     $env:PROMPTCREW_KEY_FILE = $env:PromptCrew__AdminKeyFile
     $env:PROMPTCREW_SETTINGS_FILE = Join-Path $dataDir 'desktop-settings.json'
+    @{ apiUrl=$baseUrl; keyFile=$env:PROMPTCREW_KEY_FILE } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $dataDir 'connection.json') -Encoding UTF8
+    $syncRoot = Join-Path $env:LOCALAPPDATA 'PromptCrew/codex-sync'
+    $syncTool = Join-Path $repo 'src/PromptCrew.Tools/bin/Release/net10.0/PromptCrew.Tools.exe'
+    if ((Test-Path -LiteralPath $syncRoot) -and (Test-Path -LiteralPath $syncTool)) {
+        $syncFolders = @()
+        try { $syncFolders = @(Get-ChildItem -LiteralPath $syncRoot -Directory) } catch { Write-Warning 'The optional Codex sync folder could not be read.' }
+        foreach ($syncFolder in $syncFolders) {
+            try {
+                $bindingPath = Join-Path $syncFolder.FullName 'binding.json'
+                if (-not (Test-Path -LiteralPath $bindingPath)) { continue }
+                $binding = Get-Content -LiteralPath $bindingPath -Raw | ConvertFrom-Json
+                if ([IO.Path]::GetFullPath($binding.connectionFile) -ne [IO.Path]::GetFullPath((Join-Path $dataDir 'connection.json'))) { continue }
+                Start-Process -FilePath $syncTool -ArgumentList @('codex-flush','--binding',('"'+$bindingPath+'"'),'--quiet') -WorkingDirectory $repo -WindowStyle Hidden | Out-Null
+            } catch { Write-Warning 'An optional Codex sync binding could not be loaded. The workspace will still open.' }
+        }
+    }
     Write-Host "PromptCrew ready: $baseUrl | data: $dataDir"
     if ($CaptureDirectory) {
         $captureDir = [IO.Path]::GetFullPath($CaptureDirectory); New-Item -ItemType Directory -Path $captureDir -Force | Out-Null

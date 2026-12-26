@@ -18,6 +18,9 @@ Copy-Item -LiteralPath (Join-Path $package 'PromptCrew.exe') -Destination (Join-
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Run-PromptCrewPackage.ps1') -Destination (Join-Path $package 'Run.ps1')
 Copy-Item -LiteralPath (Join-Path $repo 'skills/promptcrew-journal') -Destination (Join-Path $package 'promptcrew-journal') -Recurse
 Copy-Item -LiteralPath (Join-Path $repo 'tools/promptcrew.function.json') -Destination $package
+New-Item -ItemType Directory -Path (Join-Path $package 'scripts') -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $repo 'scripts/Install-PromptCrewCodexSync.ps1') -Destination (Join-Path $package 'scripts')
+Copy-Item -LiteralPath (Join-Path $repo 'Install-CodexTextSync.cmd') -Destination $package
 $runtimeNote = if ($SelfContained) { 'The .NET runtime is included.' } else { 'Install .NET 10 Desktop Runtime and ASP.NET Core 10 Runtime.' }
 @"
 PromptCrew · AI Employee Prompt Manager
@@ -36,6 +39,9 @@ Previous demo data remains in the original demo folder.
 Closing the desktop stops the service started by the launcher. Keep it open for Agent calls.
 If the default port is occupied, the launcher selects another port. See connection.json in the data folder.
 Agent tool: tools/PromptCrew.Tools.exe invoke request.json
+Codex text sync: open PromptCrew.exe, then run Install-CodexTextSync.cmd -Workspace "C:\path\to\your\project".
+Review and trust the generated hook in Codex Settings > Hooks. New text prompts are then archived under the Codex employee.
+The initial release syncs input text only. Click Refresh to see new records. Reopening PromptCrew retries pending transfers.
 Source, API, and Skill setup: https://github.com/jayhuangsci/PromptManager
 "@ | Set-Content -LiteralPath (Join-Path $package 'README.txt') -Encoding utf8
 $archive = Join-Path $artifacts "PromptCrew-$Runtime.zip"

@@ -3,6 +3,13 @@ using PromptCrew.Client;
 using PromptCrew.Core;
 using PromptCrew.Tools;
 
+if (args.Length > 0 && args[0].StartsWith("codex-", StringComparison.Ordinal))
+{
+    Console.InputEncoding = new System.Text.UTF8Encoding(false);
+    Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+    return await CodexSyncCommands.Run(args);
+}
+
 if (args.Length != 2 || args[0] != "invoke")
 {
     Console.Error.WriteLine("Usage: PromptCrew.Tools invoke request.json\nConfigure PROMPTCREW_API_URL and PROMPTCREW_KEY_FILE. See docs/promptcrew-agent.md.");

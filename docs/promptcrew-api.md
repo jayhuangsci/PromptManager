@@ -1,5 +1,7 @@
 # PromptCrew HTTP API
 
+Codex text imports use `source: Codex`. This source marks an archived input; its employee snapshot describes the archive destination, not instructions adopted by Codex. Ordinary Agent writes still use `source: Agent` and require `expectedEmployeeVersion`. `GET /api/session` reports `supportsCodexTextSync: true` on compatible servers. See [Codex text sync](promptcrew-codex-sync.md).
+
 API 与旧训练服务独立，默认 `http://127.0.0.1:5283`。运行 `dotnet run --project src/PromptCrew.Api` 后，可在开发环境访问 `/swagger` 与 `/swagger/v1/swagger.json`。枚举使用下表中的字符串。
 
 客户端远端连接必须使用 HTTPS；明文 HTTP 仅允许本机 localhost / 回环地址。密钥通过外部文件由宿主读取。

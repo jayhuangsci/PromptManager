@@ -48,7 +48,7 @@ var api = app.MapGroup("/api");
 api.MapGet("/prompt-templates", () => PromptTemplates.All);
 api.MapPost("/prompt-templates/preview", (PromptTemplateInput input) => PromptTemplates.Render(input));
 api.MapGet("/employee-templates", () => RoleTemplates.All);
-api.MapGet("/session", (HttpContext h) => new { h.Actor().IsAdmin, h.Actor().Name, ProjectIds = h.Actor().ProjectIds.ToArray() });
+api.MapGet("/session", (HttpContext h) => new { h.Actor().IsAdmin, h.Actor().Name, ProjectIds = h.Actor().ProjectIds.ToArray(), SupportsCodexTextSync = true });
 api.MapGet("/projects", (HttpContext h, CrewService s, CancellationToken ct) => s.ListProjects(h.Actor(), ct));
 api.MapPost("/projects", async (ProjectInput input, HttpContext h, CrewService s, CancellationToken ct) =>
     Results.Created("/api/projects", await s.SaveProject(null, input, h.Actor(), ct)));

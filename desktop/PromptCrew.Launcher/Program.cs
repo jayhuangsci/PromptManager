@@ -83,6 +83,7 @@ internal static class Program
             await Ready(api, address, keyPath, errorPath);
             File.WriteAllText(Path.Combine(options.DataDirectory, "connection.json"),
                 JsonSerializer.Serialize(new { apiUrl = address, keyFile = keyPath }));
+            FlushCodexQueues(options);
             var desktopStart = StartInfo(desktopPath, options.PackageDirectory, environment);
             string? image = null;
             if (options.CaptureDirectory is { } capture)
@@ -117,6 +118,32 @@ internal static class Program
         foreach (var pair in environment) start.Environment[pair.Key] = pair.Value;
         start.Environment.Remove("PromptCrew__AdminKey");
         return start;
+    }
+
+    private static void FlushCodexQueues(Options options)
+    {
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PromptCrew", "codex-sync");
+        var tool = Path.Combine(options.PackageDirectory, "tools", "PromptCrew.Tools.exe");
+        if (!Directory.Exists(root) || !File.Exists(tool)) return;
+        string[] directories;
+        try { directories = Directory.GetDirectories(root); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
+        foreach (var directory in directories)
+        {
+            try
+            {
+                var binding = Path.Combine(directory, "binding.json");
+                if (!File.Exists(binding)) continue;
+                using var document = JsonDocument.Parse(File.ReadAllText(binding));
+                var config = document.RootElement;
+                if (!config.TryGetProperty("connectionFile", out var file) ||
+                    !string.Equals(Path.GetFullPath(file.GetString()!), Path.Combine(options.DataDirectory, "connection.json"), StringComparison.OrdinalIgnoreCase)) continue;
+                var start = new ProcessStartInfo(tool) { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden, WorkingDirectory = options.PackageDirectory };
+                foreach (var value in new[] { "codex-flush", "--binding", binding, "--quiet" }) start.ArgumentList.Add(value);
+                Process.Start(start)?.Dispose();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { /* An invalid optional binding must not prevent opening the app. */ }
+        }
     }
 
     private static int ChoosePort(int? requested)

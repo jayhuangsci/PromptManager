@@ -1,5 +1,13 @@
 # PromptCrew 分批交付记录
 
+## Basic Codex text sync
+
+Added a Windows project-scoped `UserPromptSubmit` bridge, a standalone C# queue/transfer tool, and a PowerShell 5.1 installer. New inputs are archived under a dedicated Codex employee, with one chain per session and parent links following captured input order. The bridge uses a project-scoped key and marks imports as `Codex`; the employee snapshot is explicitly archive metadata. Existing Manual/Agent values and role-version checks are preserved, with no database schema change.
+
+Verified: 57 API/client/tool tests, 1 extensive WPF workflow, and 49 preserved fitness tests (107 total). Nine sync regressions cover text, same-turn inputs, replay, isolation, concurrent capture, lost replies, receipt recovery and installation. The actual Windows wrapper and HTTP service recorded five inputs, including offline/changed-port and invalid-key recovery. The Windows CI runs the same script. Self-contained packages include the installer; source and portable launchers retry matching queues on startup.
+
+Limits: new text input only, Windows local Codex, explicit first-time hook trust, and desktop Refresh to view external records. Old history, replies, attachments, cloud orchestration, and Codex fork ancestry are outside this batch. Native Codex event delivery remains gated by the user's hook review; verification replays documented payloads through the actual installed script. See the [setup guide](promptcrew-codex-sync.md).
+
 ## 第一批：目录与权限
 
 已实现独立 Core/API、EF Core SQLite 迁移、项目/员工/任务链 CRUD、项目范围密钥与撤销、版本号校验和 OpenAPI。

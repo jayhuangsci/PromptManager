@@ -9,7 +9,7 @@
 ![SQLite](https://img.shields.io/badge/Storage-SQLite-517A4C)
 ![Project age](https://img.shields.io/date/1777390533?label=Project%20age&color=193729&cacheSeconds=86400 "Repository created April 28, 2026")
 
-[Run on Windows](#windows) · [Three-minute walkthrough](#demo) · [Prompt templates](#templates) · [Connect an Agent](#agent) · [Implementation and validation](#engineering)
+[Run on Windows](#windows) · [Three-minute walkthrough](#demo) · [Prompt templates](#templates) · [Codex text sync](#codex-sync) · [Connect an Agent](#agent) · [Implementation and validation](#engineering)
 
 Give a project its own team: a gameplay designer, programmer, artist, or balance designer, each with a defined role. PromptCrew keeps each round of work with its project, employee, and task, including the prompt you used, the model's output, and references to the resulting artifacts.
 
@@ -163,6 +163,23 @@ Agents can use the same catalog through `list_prompt_templates` and `preview_pro
 
 [Template walkthrough and API examples](docs/promptcrew-prompt-templates.md) · [Research and primary sources](docs/promptcrew-template-research.md)
 
+<a id="codex-sync"></a>
+## Codex text sync
+
+Keep writing in the local Codex app. A project-scoped `UserPromptSubmit` hook can archive each submitted text prompt in PromptCrew, under a dedicated **Codex** employee. Each conversation gets its own task chain; later inputs link to the preceding captured record.
+
+Open the updated **PromptCrew.exe**, then run this once from the source or extracted package folder:
+
+```powershell
+.\Install-CodexTextSync.cmd -Workspace "C:\path\to\your\project"
+```
+
+In Codex, open **Settings → Hooks** or **Review hooks** and review and trust **Sync prompt to PromptCrew**. Submit a text prompt, select the new Codex archive project in PromptCrew, and click **Refresh** to see it. The installer creates the archive project, employee, and a project-scoped key; existing personal records remain in place.
+
+If PromptCrew is closed, inputs wait in a local queue. The next prompt or reopening the matching PromptCrew workspace retries them with their original request IDs. Identical callbacks are deduplicated, while different text submitted during the same active turn is retained. Imported rounds are marked **Codex text sync** and **Pending output**. The employee profile describes the archive destination and does not configure Codex.
+
+This first version handles new text inputs on Windows local Codex. Attachments, assistant replies, older chats, and cloud orchestration are outside its scope. The desktop currently refreshes on request. [Installation, status, and recovery](docs/promptcrew-codex-sync.md).
+
 ## Run from source
 
 On Windows 10/11 with the **.NET 10 SDK**, clone the repository and open the demo. The source launcher works with Windows PowerShell 5.1:
@@ -188,6 +205,7 @@ The portable executable tries port 5283, then selects another available port if 
 | Projects and employees | Project background, constraints, and state; employee responsibilities, base prompts, Skills, and role templates |
 | Employee history | Separate chronological card chains, expandable previews, 50-record cursor pages, and recycled WPF containers |
 | Prompt templates | Five structured frameworks, editable fields, preview, append/replace/undo, per-draft recovery, and immutable saved provenance |
+| Codex text sync | Project-scoped input hook, one chain per conversation, preserved text, scoped key, local queue, safe retries, and startup recovery |
 | Quick capture | Employee-specific +, inline tasks, visible parent, optional fields, input-only saves, keyboard shortcuts, and saved feedback |
 | Connections | Connection tests, configurable timeout, cancel, recovery, stale-response protection, and HTTPS outside loopback |
 | Motion and sizing | 180 ms transitions, reduced motion preference and OS settings, 920×660 minimum window, scrollable forms |
@@ -283,19 +301,21 @@ See the [implementation notes](docs/promptcrew-architecture.md) for code reuse, 
 
 ## Validation and packaging
 
-**98 automated tests passed: 48 PromptCrew API/client tests, 1 extensive WPF workflow test, and 49 tests for the preserved fitness application.**
+**107 automated tests passed: 57 PromptCrew API/client/tool tests, 1 extensive WPF workflow test, and 49 tests for the preserved fitness application.**
 
 | Verification | Coverage |
 | --- | --- |
 | API with real SQLite | Project isolation, valid chains, duplicate requests, concurrency conflicts, role snapshots, output history, and service restarts |
 | Actual WPF button bindings | Employee + → prompt → save → history, double clicks, pending ID recovery, output conflicts, standalone cancellation, three-project races, and connection rollback |
 | Agent tool demo | 38 CLI/HTTP calls creating 4 employees, 6 handoff rounds, and 1 templated round, checking branches, input/task replay, cursor paging, conflicts, historical comparisons, template preview, saved provenance, and template replay |
+| Codex sync bridge | Windows PowerShell 5.1 wrapper and actual HTTP: 5 inputs, Chinese text, duplicate callbacks, parent links, project filtering, offline recovery, changed ports, and invalid-key recovery |
 | Portable package checks | Personal and demo executables, occupied ports, authentication, desktop rendering, service shutdown, and incomplete-package errors |
 
 ```powershell
 dotnet test PromptCrew.slnx -c Release
 dotnet test HabitTracker.slnx -c Release
 ./scripts/Test-PromptCrewAgent.ps1
+./scripts/Test-PromptCrewCodexSync.ps1
 ./scripts/Publish-PromptCrew.ps1 -SelfContained
 ./scripts/Test-PromptCrewPackage.ps1 -PackageDirectory artifacts/PromptCrew-win-x64
 ```
