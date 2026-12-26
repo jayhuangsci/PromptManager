@@ -1,6 +1,6 @@
 # PromptCrew · AI Employee Prompt Manager
 
-**A C# workspace for your AI team's prompts, results, and development history.**
+**Keep your AI team's prompts, results, and development history together in a C# workspace.**
 
 [![Build and test](https://github.com/jayhuangsci/PromptManager/actions/workflows/promptcrew.yml/badge.svg?branch=main)](https://github.com/jayhuangsci/PromptManager/actions/workflows/promptcrew.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
@@ -9,17 +9,17 @@
 ![SQLite](https://img.shields.io/badge/Storage-SQLite-517A4C)
 ![Project age](https://img.shields.io/date/1777390533?label=Project%20age&color=193729&cacheSeconds=86400 "Repository created April 28, 2026")
 
-[Run on Windows](#windows) · [Three-minute walkthrough](#demo) · [Connect an Agent](#agent) · [Implementation and validation](#engineering)
+[Run on Windows](#windows) · [Three-minute walkthrough](#demo) · [Prompt templates](#templates) · [Connect an Agent](#agent) · [Implementation and validation](#engineering)
+
+Give a project its own team: a gameplay designer, programmer, artist, or balance designer, each with a defined role. PromptCrew keeps each round of work with its project, employee, and task, including the prompt you used, the model's output, and references to the resulting artifacts.
+
+To record the next round, click **+ beside an employee**. The task, employee, and parent stay visible while you write; advanced fields remain collapsed. You can save the input first and add the result later. It appears in the history as **Pending output**.
+
+The overview follows **each employee's work in a separate vertical history**. Open an employee's workspace to continue working, or select a card to read the full input, role snapshot, output revisions, and context.
 
 ![Project overview with a separate development history for each AI employee](docs/images/promptcrew/workspace.png)
 
-PromptCrew organizes AI work by project, employee, and task. Define roles such as gameplay designer, programmer, artist, or balance designer, then keep the actual prompts, model outputs, and artifact references from each round of work.
-
-Click **+ beside an employee** to save a new prompt immediately. Task, employee, and parent context stay visible; advanced fields are collapsed. Input-only rounds appear as **Pending output**, ready for results later.
-
-The overview gives **each employee a separate vertical history**. Select an employee to open their workspace, or select a history card to inspect the full input, role snapshot, output revisions, and context.
-
-The application handles recording and organization. The Agent host runs models and coordinates execution; PromptCrew receives records through its HTTP API and companion Skill.
+PromptCrew records and organizes the work. Your Agent host runs the models and coordinates execution, then sends records through the HTTP API and companion Skill.
 
 **Language:** English is the default for the desktop, dialogs, status messages, new role templates, and game demo. Your saved prompts and outputs retain their original language. Some technical guides and the companion Skill remain in Chinese.
 
@@ -37,7 +37,7 @@ The application handles recording and organization. The Agent host runs models a
 | **`PromptCrew-Demo.exe`** | Game project demo with four employees and three rounds per employee |
 | **`PromptCrew.exe`** | Your own workspace; create a project on first launch |
 
-The launcher starts the local service and desktop app, then stops its service when the desktop closes. Keep the `api`, `desktop`, and `tools` folders beside the executables.
+Opening an executable starts both the local service and the desktop. Closing the desktop stops the service it started. Keep the `api`, `desktop`, and `tools` folders beside the executables:
 
 ```text
 PromptCrew-win-x64/
@@ -55,9 +55,9 @@ A local build produces `artifacts/PromptCrew-win-x64/` and `artifacts/PromptCrew
 <a id="demo"></a>
 ## Three-minute walkthrough
 
-A fresh demo creates a spaceport game project with **4 employees, 12 recorded rounds, output corrections, and gameplay branches**. The screenshots use an isolated demo database. Existing workspaces do not receive additional sample records automatically.
+A fresh demo opens a spaceport game project with **4 employees and 12 recorded rounds**, including output corrections and gameplay branches. The screenshots below come from an isolated demo database. Opening an existing workspace keeps its records as they are; sample rounds are only created for a fresh demo.
 
-**Lines in the overview connect successive records from the same employee.** Each card comes from persisted data and shows a prompt or result excerpt, timestamp, task, and status:
+Start in Overview and follow one employee down the page. Each card shows a saved prompt or result excerpt, its timestamp, task, and status. **The line connects successive records from that employee.** For the demo team, those histories look like this:
 
 ```mermaid
 flowchart LR
@@ -79,12 +79,12 @@ flowchart LR
     end
 ```
 
-1. **Browse Overview.** Read what each employee worked on and how their work changed. Excerpts come directly from the original text.
-2. **Select an employee.** Open Work History, Tasks & Prompts, or Responsibilities & Skills, and see the tasks they contributed to.
-3. **Open a card.** Read the complete prompt and output. Expand the saved base prompt snapshot or record metadata.
-4. **Continue the work.** Continue from a historical node, or revise an input by creating a new round. Output corrections append a revision.
-5. **Inspect context.** Retrieve the selected record's ancestors and explicit references, or compare two output revisions from the same round.
-6. **Return and resume.** Overview restores your browsing position. Employees have separate drafts, and saved work remains available after a restart.
+1. **Browse Overview.** Read what each employee did and how the work changed. The excerpts come from the original text.
+2. **Select an employee.** Open Work history, Tasks & prompts, or Role & skills, and see which tasks they contributed to.
+3. **Open a card.** Read the complete prompt and output. Expand the saved base prompt snapshot or the record's metadata.
+4. **Continue the work.** Pick a historical node as the parent, or revise an input by creating a new round. Correcting an output adds a revision.
+5. **Inspect context.** Retrieve the record's ancestors and explicit references, or compare two output revisions from the same round.
+6. **Return and resume.** Overview restores your browsing position. Each employee has a separate draft, and saved work is still there after a restart.
 
 ![Employee workspace showing continuous work history and task participation](docs/images/promptcrew/employee-history.png)
 
@@ -99,7 +99,7 @@ flowchart LR
 
 </details>
 
-The overview is a chronological reading view. Actual task parents, branches, input revisions, and references between tasks remain intact and are available in task details. See the [full demo walkthrough](docs/promptcrew-demo.md).
+The overview makes the chronology easy to read. Open task details to inspect the actual parents, branches, input revisions, and references between tasks; those relationships remain intact. See the [full demo walkthrough](docs/promptcrew-demo.md).
 
 ## Quick capture: click, write, save
 
@@ -113,19 +113,59 @@ The overview is a chronological reading view. Actual task parents, branches, inp
 
 [Full walkthrough, connection settings, recovery and screenshots](docs/promptcrew-desktop-guide.md) · [Review findings and verification](docs/promptcrew-quality-review.md)
 
+<a id="templates"></a>
 ## Prompt templates: choose, fill, preview
 
-Use **Templates** in either prompt editor to start with **RTF, ICIO, CO-STAR, CRISPE, or Few-shot**. The library suggests the current employee's role, project context, and task goal, then lets you fill and preview the exact prompt.
+A quick code review may need a role, a task, and an output format. A playtest invitation also needs a reader and a tone. The **Templates** library gives these requests a starting structure, with editable fields for the details that matter to the task.
+
+The library currently includes five built-in templates.
+
+| Template | What you define | A useful starting point for |
+| --- | --- | --- |
+| **RTF** | Role, Task, Format | A focused request or a short handoff |
+| **ICIO** | Instruction, Context, Input, Output | Rewriting a document or analyzing supplied data |
+| **CO-STAR** | Context, Objective, Style, Tone, Audience, Response | Content planned for a particular reader |
+| **CRISPE** | Capacity/Role, Insight, Statement, Personality, Experiment | Briefing a specialist and comparing approaches |
+| **Few-shot** | Instruction, Examples, New input, Format | Matching a demonstrated pattern or output format |
+
+Open **Templates** beside the prompt in quick capture, or under **Tasks & prompts → Compose prompt**. Where applicable, the form starts with the selected employee's role, the project context, and the task goal. You can change any of them, search by name, or filter by category.
 
 ![Prompt template library with CO-STAR fields](docs/images/promptcrew/template-fields.png)
 
-Existing text defaults to Append; Replace is explicit and insertion can be undone until edited. Save through the normal round workflow. History preserves the template version, field values, generated text, and final edited input. Template form values and pending requests recover after restart.
+For a combat-system review, an RTF form could contain:
+
+```text
+Role: Senior C# engineer
+Task: Review shield overflow and identify boundary cases.
+Format: A Markdown checklist with three reproducible checks.
+```
+
+1. Click **+** beside the employee and select a task, or create one in the same panel.
+2. Open **Templates**, choose a framework, and fill its fields. Required fields are marked with an asterisk.
+3. Switch to **Preview prompt** to read the generated text. Missing required values or oversized fields keep insertion disabled.
+4. Select **Insert into draft**. If you already have text, **Append to draft** is selected. Choose **Replace draft** explicitly when you want to replace it. **Undo insertion** restores the previous text until you edit the insertion.
+5. Review the prompt and save the round as usual. You can leave the output for later; the record will be **Pending output**.
+
+Selecting or previewing a template works locally and does not call a model or save a round. Closing the library keeps its field values. The prompt changes when you insert it, and the employee, task, parent, and references stay under your control.
+
+Once saved, the round retains the template version, field values, generated text, and the final prompt you actually used, including manual edits. Expand **Prompt template snapshot** in the record to inspect them. Draft form values and template associations recover after restart; pending saves keep their original request IDs and lock template changes while awaiting confirmation.
+
+<details>
+<summary>Preview the prompt and inspect its saved template snapshot</summary>
+
+![Generated prompt before insertion, with append selected](docs/images/promptcrew/template-preview.png)
+
+![Saved round showing its template version, values, and customized input](docs/images/promptcrew/template-history.png)
+
+</details>
+
+Agents can use the same catalog through `list_prompt_templates` and `preview_prompt_template`, then save the final text and template fields with `save_round`. Free-form prompts still use the existing editor and save workflow. This release provides the five built-in definitions; a custom-template editor is outside its current scope.
 
 [Template walkthrough and API examples](docs/promptcrew-prompt-templates.md) · [Research and primary sources](docs/promptcrew-template-research.md)
 
 ## Run from source
 
-Requires Windows 10/11 and the **.NET 10 SDK**. The source launcher works with Windows PowerShell 5.1:
+On Windows 10/11 with the **.NET 10 SDK**, clone the repository and open the demo. The source launcher works with Windows PowerShell 5.1:
 
 ```powershell
 git clone --branch main https://github.com/jayhuangsci/PromptManager.git
@@ -139,7 +179,7 @@ For your own workspace, double-click `Start-PromptCrew.cmd`. To choose a port:
 .\Start-PromptCrew.cmd -Port 5285
 ```
 
-The portable executable tries port 5283 and selects an available port if it is occupied. The source launcher accepts `-Port`. Maintenance scripts for Agent verification and packaging use PowerShell 7.
+The portable executable tries port 5283, then selects another available port if needed. When running from source, use `-Port` to choose it yourself. The Agent verification and packaging scripts use PowerShell 7.
 
 ## Implemented features
 
@@ -163,11 +203,11 @@ The portable executable tries port 5283 and selects an available port if it is o
 <a id="agent"></a>
 ## Let an Agent record its work
 
-1. Keep the app open. Under **Connection & Permissions → API Key & Project Permissions**, issue a project-scoped key and save it outside the repository.
+1. Keep the app open. Under **Connection & Access → API Keys & Project Access**, issue a project-scoped key and save it outside the repository.
 2. Configure the API address and key file in the Agent host. The portable app writes its current address to the workspace's `connection.json`.
 3. Load the [companion Skill](skills/promptcrew-journal/SKILL.md), or register the [function definition](tools/promptcrew.function.json).
 
-A recorded task follows this sequence:
+The Agent retrieves the context for its current branch before recording the input it actually uses:
 
 ```text
 Resolve project, employee, and task → retrieve ancestors and references → save actual input
@@ -186,7 +226,7 @@ New-Item -ItemType Directory .local -Force | Out-Null
 dotnet $env:PROMPTCREW_TOOLS_DLL invoke .local/list-projects.json
 ```
 
-The portable package also includes `tools/PromptCrew.Tools.exe invoke <request-file>`. The tool returns `ok: true` only after the service confirms success. Failures retain the request ID and file location. Retry with the original file; Agent writes also include the employee definition version actually used.
+The portable package includes `tools/PromptCrew.Tools.exe invoke <request-file>` for the same calls. A tool reports `ok: true` after the service confirms success. If a call fails, the request ID and file location are retained so you can retry the original file. Agent writes also carry the employee definition version used for that round.
 
 - [Agent setup, Skill installation, and remote access](docs/promptcrew-agent.md)
 - [API routes, payloads, and working examples](docs/promptcrew-api.md)
@@ -198,7 +238,7 @@ The API can run independently on Windows, Linux, or macOS:
 dotnet run --project src/PromptCrew.Api
 ```
 
-Development-mode documentation is available at [local Swagger](http://127.0.0.1:5283/swagger). A cloud Agent needs a reachable HTTPS endpoint and project credentials supplied by its host; the default service listens locally. Linked Skills store configuration names, and execution depends on the host's tools and permissions.
+In development mode, open [local Swagger](http://127.0.0.1:5283/swagger) for the API documentation. The default service listens locally. A cloud Agent needs a reachable HTTPS endpoint and project credentials supplied by its host. Linked Skills store configuration names; the host's tools and permissions determine what can execute.
 
 <a id="engineering"></a>
 ## C# implementation
@@ -223,7 +263,9 @@ flowchart LR
 | `PromptCrew.Launcher` | Service startup, port selection, authenticated readiness checks, and shutdown |
 | `PromptCrew.Tools` | JSON arguments mapped to real HTTP calls, with credentials supplied by the host |
 
-Overview initially requests 50 lightweight previews per employee with at most three employee loads in flight. Stable timestamp/ID cursors load older records, an indexed SQLite query bounds each page, and WPF recycles offscreen cards. Complete records load on demand; participation queries include older tasks outside the loaded pages. Composite foreign keys enforce project ownership for employees, tasks, parents, and references. Inputs and parent links are fixed after creation; revised inputs create records, and corrected outputs append revisions. The service stores UTC timestamps, while the desktop displays local time.
+Overview starts with 50 lightweight previews per employee, with at most three employee loads in flight. An indexed SQLite query bounds each page, stable timestamp/ID cursors retrieve earlier records, and WPF recycles offscreen cards. Complete records load when opened. A separate participation query includes older tasks even when their cards have not been loaded.
+
+Composite foreign keys keep employees, tasks, parents, and references within their project. Once a round is created, its input and parent link are fixed. Revising the input creates a new record; correcting the output appends a revision. The service stores timestamps in UTC, and the desktop displays them in local time.
 
 ```mermaid
 erDiagram
@@ -258,7 +300,7 @@ dotnet test HabitTracker.slnx -c Release
 ./scripts/Test-PromptCrewPackage.ps1 -PackageDirectory artifacts/PromptCrew-win-x64
 ```
 
-[GitHub Actions](https://github.com/jayhuangsci/PromptManager/actions/workflows/promptcrew.yml) checks PromptCrew on Windows and Linux and produces a self-contained Windows package. The [delivery log](docs/promptcrew-delivery.md) records completed batches and their verification.
+[GitHub Actions](https://github.com/jayhuangsci/PromptManager/actions/workflows/promptcrew.yml) runs the Windows and Linux checks and builds the self-contained Windows package. The [delivery log](docs/promptcrew-delivery.md) records what each completed batch shipped and how it was verified.
 
 ## Storage and current limits
 
@@ -270,10 +312,14 @@ dotnet test HabitTracker.slnx -c Release
 | Drafts, keys, and connection information | The launcher's corresponding data directory |
 | Drafts when starting the desktop alone | `%LOCALAPPDATA%/PromptCrew/desktop-settings.json` |
 
-The English demo uses a separate `demo-en` folder; previous demo records remain in `demo`. Personal workspaces and saved records are preserved.
+The English demo lives in `demo-en`. Earlier demo records stay in `demo`, and personal workspaces keep their existing saved records.
 
-The current design targets personal use on one machine. Employee histories load 50 records at a time, with a maximum API page of 200. The compatibility `/activity` endpoint and selected-task branch tree remain unpaged; search pages contain up to 200 full records. Context is limited to 256 ancestors and 500,000 compiled characters. Text comparison shows shared context and the replaced section without guaranteeing the shortest edit sequence. Project keys allow reads and writes within their scope; read-only permissions are not yet available. Local files rely on operating-system access controls. Pending requests with an uncertain outcome retain their original IDs even after a 404; the editor unlocks only after confirmed success or a first definitive rejection. A later conflict after an uncertain write requires server-side reconciliation, rather than silently minting another ID.
+The current design targets personal use on one machine. Employee histories load 50 records at a time, with a maximum API page of 200. The compatibility `/activity` endpoint and selected-task branch tree remain unpaged. Search pages contain up to 200 full records, and compiled context is limited to 256 ancestors and 500,000 characters. Text comparison shows shared context and the replaced section; it does not guarantee the shortest edit sequence.
+
+Project keys allow both reads and writes within their scope. Read-only permissions are not yet available, and local files rely on operating-system access controls.
+
+If a save has an uncertain outcome, its request keeps the original ID, including after a 404. The editor unlocks after confirmed success or a first definitive rejection. A later conflict following an uncertain write requires server-side reconciliation; it keeps the original request for that purpose.
 
 ## Repository history
 
-This repository evolved from **HabitTracker / FORM**, a strength-training journal. PromptCrew reuses its MVVM commands, base theme, and testing approach. The original WPF and OpenSilver fitness apps, source, and data remain available, while the new business uses separate storage. See the [HabitTracker / FORM documentation](docs/legacy-fitness.md).
+PromptCrew grew out of **HabitTracker / FORM**, a strength-training journal. It reuses the MVVM commands, base theme, and testing approach. The original WPF and OpenSilver fitness apps remain available with their source and data, and PromptCrew uses separate storage. See the [HabitTracker / FORM documentation](docs/legacy-fitness.md).
