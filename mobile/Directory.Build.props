@@ -4,5 +4,7 @@
     <!-- OpenSilver's compiler graph includes older crypto packages; select patched .NET 10 versions. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.15" />
+    <!-- Blazor/MAUI transitively select older validation builds (GHSA-rqwp-67g9-2w53). -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
   </ItemGroup>
 </Project>

@@ -1,15 +1,18 @@
-param([switch]$SelfContained, [ValidateSet('win-x64','win-arm64')][string]$Runtime = 'win-x64')
+param([switch]$SelfContained, [ValidateSet('win-x64','win-arm64')][string]$Runtime = 'win-x64',
+    [ValidatePattern('^10\.0\.\d+$')][string]$RuntimeFrameworkVersion = '10.0.16')
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $artifacts = Join-Path $repo 'artifacts'
 $package = Join-Path $artifacts ('promptcrew-' + $Runtime + '-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $package -Force | Out-Null
 $projects = @{ desktop='desktop/PromptCrew.Desktop'; api='src/PromptCrew.Api'; tools='src/PromptCrew.Tools' }
+# Self-contained apps must embed a patched runtime, even on a machine with an older SDK runtime.
+[string[]]$runtimeArguments = if ($SelfContained) { @("-p:RuntimeFrameworkVersion=$RuntimeFrameworkVersion") } else { @() }
 foreach ($part in $projects.Keys) {
-    dotnet publish (Join-Path $repo $projects[$part]) -c Release -r $Runtime --self-contained $SelfContained.IsPresent.ToString().ToLowerInvariant() -o (Join-Path $package $part) --nologo
+    dotnet publish (Join-Path $repo $projects[$part]) -c Release -r $Runtime --self-contained $SelfContained.IsPresent.ToString().ToLowerInvariant() @runtimeArguments -o (Join-Path $package $part) --nologo
     if ($LASTEXITCODE -ne 0) { throw "$part publish failed." }
 }
-dotnet publish (Join-Path $repo 'desktop/PromptCrew.Launcher') -c Release -r $Runtime --self-contained $SelfContained.IsPresent.ToString().ToLowerInvariant() -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o $package --nologo
+dotnet publish (Join-Path $repo 'desktop/PromptCrew.Launcher') -c Release -r $Runtime --self-contained $SelfContained.IsPresent.ToString().ToLowerInvariant() @runtimeArguments -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o $package --nologo
 if ($LASTEXITCODE -ne 0) { throw 'Launcher publish failed.' }
 Copy-Item -LiteralPath (Join-Path $package 'PromptCrew.exe') -Destination (Join-Path $package 'PromptCrew-Demo.exe')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Run-PromptCrewPackage.ps1') -Destination (Join-Path $package 'Run.ps1')

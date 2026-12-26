@@ -2,6 +2,10 @@ param([Parameter(Mandatory)][string]$PackageDirectory)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $package = (Resolve-Path -LiteralPath $PackageDirectory).Path
+$runtimeConfig = Get-Content -LiteralPath (Join-Path $package 'api/PromptCrew.Api.runtimeconfig.json') -Raw | ConvertFrom-Json
+$aspNetRuntime = $runtimeConfig.runtimeOptions.includedFrameworks | Where-Object name -eq 'Microsoft.AspNetCore.App'
+if (-not $aspNetRuntime -or [version]$aspNetRuntime.version -lt [version]'10.0.16') { throw 'The self-contained API must include ASP.NET Core 10.0.16 or newer.' }
+Write-Host "Bundled ASP.NET Core runtime $($aspNetRuntime.version) verified."
 $checks = Join-Path $repo ('.local/exe-check-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $checks | Out-Null
 
