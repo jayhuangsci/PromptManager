@@ -1,4 +1,4 @@
-# PromptCrew · AI Employee Prompt Manager
+# PromptCrew · AI Prompt Manager
 
 **Keep your AI team's prompts, results, and development history together in a C# workspace.**
 
