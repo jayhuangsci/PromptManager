@@ -30,7 +30,8 @@ public sealed partial class CrewService
             Input = Rules.Text(input.Input, "Prompt", 100000, true),
             Model = Rules.Text(input.Model, "Model name", 120, false, true),
             Notes = Rules.Text(input.Notes, "Notes", 10000),
-            Tags = Rules.Items(input.Tags, "Tags", 24, 40), ReferenceRoundIds = refs
+            Tags = Rules.Items(input.Tags, "Tags", 24, 40), ReferenceRoundIds = refs,
+            Template = input.Template == null ? null : PromptTemplates.Normalize(input.Template)
         };
     }
     public async Task<RoundSaved> SaveRound(Guid projectId, Guid chainId, RoundInput request, AccessScope actor, CancellationToken ct)
@@ -53,11 +54,14 @@ public sealed partial class CrewService
                     throw Missing("Parent or revised round");
             if (await db.Rounds.CountAsync(x => x.ProjectId == projectId && input.ReferenceRoundIds.Contains(x.Id), ct) != input.ReferenceRoundIds.Length)
                 throw Missing("Referenced rounds");
+            var template = input.Template == null ? null : PromptTemplates.Render(input.Template);
             var row = new PromptRound
             {
                 ProjectId = projectId, ChainId = chainId, EmployeeId = employee.Id, ClientRequestId = input.ClientRequestId,
                 ParentRoundId = input.ParentRoundId, RevisesRoundId = input.RevisesRoundId, Number = chain.NextNumber++,
                 Input = input.Input, Model = input.Model, Source = input.Source, Notes = input.Notes, RequestHash = hash,
+                TemplateSnapshotJson = template == null ? null : Json(template),
+                TemplateTask = template == null ? null : TemplateTask(template),
                 EmployeeSnapshotJson = Json(new EmployeeSnapshot(employee.Id, employee.Name, employee.Role,
                     employee.Responsibilities, employee.BasePrompt, Read<string[]>(employee.SkillsJson), employee.Version))
             };
@@ -213,5 +217,13 @@ public sealed partial class CrewService
         x.ParentRoundId, x.RevisesRoundId, x.Number, x.Input, Read<EmployeeSnapshot>(x.EmployeeSnapshotJson), x.Model, x.Source,
         x.References.Select(r => r.ReferencedRoundId).Order().ToArray(), x.Tags.Select(t => t.Value).Order().ToArray(),
         x.Notes, x.Status, x.Version, Utc(x.CreatedUtc), x.Results.OrderBy(r => r.Version).Select(r =>
-            new ResultDto(r.Id, r.ClientRequestId, r.Version, r.Output, r.Status, Read<string[]>(r.ArtifactsJson), r.Note, Utc(r.CreatedUtc))).ToArray());
+            new ResultDto(r.Id, r.ClientRequestId, r.Version, r.Output, r.Status, Read<string[]>(r.ArtifactsJson), r.Note, Utc(r.CreatedUtc))).ToArray(),
+        x.TemplateSnapshotJson == null ? null : Read<PromptTemplateSnapshot>(x.TemplateSnapshotJson));
+    private static string TemplateTask(PromptTemplateSnapshot snapshot)
+    {
+        var text = new[] { "task", "objective", "statement", "instruction" }.Select(k => snapshot.Variables.GetValueOrDefault(k)).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? snapshot.Name;
+        var length = Math.Min(text.Length, 160);
+        if (length > 0 && char.IsHighSurrogate(text[length - 1])) length--;
+        return text[..length];
+    }
 }

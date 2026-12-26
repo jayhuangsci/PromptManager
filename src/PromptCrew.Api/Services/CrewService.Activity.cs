@@ -20,7 +20,7 @@ public sealed partial class CrewService
             round.Number, round.Input.Length > 160 ? round.Input.Substring(0, 160) : round.Input,
             round.Results.OrderByDescending(x => x.Version)
                 .Select(x => x.Output.Length > 220 ? x.Output.Substring(0, 220) : x.Output).FirstOrDefault() ?? "",
-            round.Status, round.Version, round.CreatedUtc, round.ParentRoundId, round.RevisesRoundId);
+            round.Status, round.Version, round.CreatedUtc, round.ParentRoundId, round.RevisesRoundId, round.TemplateTask);
 
     public async Task<ActivityPageDto> ActivityPage(Guid projectId, Guid employeeId, int skip, int take, AccessScope actor, CancellationToken ct, Guid? beforeId = null)
     {

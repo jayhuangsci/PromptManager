@@ -31,7 +31,8 @@ public sealed record ResultDto(Guid Id, Guid ClientRequestId, int Version, strin
 public sealed record RoundDto(Guid Id, Guid ProjectId, Guid ChainId, Guid EmployeeId, Guid ClientRequestId,
     Guid? ParentRoundId, Guid? RevisesRoundId, int Number, string Input, EmployeeSnapshot EmployeeSnapshot,
     string Model, EntrySource Source, Guid[] ReferenceRoundIds, string[] Tags, string Notes,
-    RoundState Status, int Version, DateTime CreatedUtc, ResultDto[] Results)
+    RoundState Status, int Version, DateTime CreatedUtc, ResultDto[] Results,
+    PromptTemplateSnapshot? Template = null)
 {
     public string LatestOutput => Results.LastOrDefault()?.Output ?? "";
     public string Label => $"#{Number:00} · {EmployeeSnapshot.Name}";
@@ -40,7 +41,7 @@ public sealed record PageDto<T>(T[] Items, int Total, int Skip, int Take);
 public sealed record ActivityPageDto(ActivityDto[] Items, int Total, int Skip, int Take, Guid? NextCursor, bool HasMore);
 public sealed record ActivityDto(Guid Id, Guid ProjectId, Guid ChainId, string ChainName, Guid EmployeeId,
     int Number, string InputPreview, string OutputPreview, RoundState Status, int Version, DateTime CreatedUtc,
-    Guid? ParentRoundId, Guid? RevisesRoundId);
+    Guid? ParentRoundId, Guid? RevisesRoundId, string? TemplateTask = null);
 public sealed record RoundSaved(RoundDto Round, bool Replayed);
 public sealed record ContextDto(ProjectDto Project, ChainDto Chain, EmployeeDto Employee,
     RoundDto[] Ancestors, RoundDto[] References, string CompiledContext);
@@ -96,6 +97,8 @@ public sealed record RoundInput
     public string Notes { get; init; } = "";
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? ExpectedEmployeeVersion { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PromptTemplateInput? Template { get; init; }
 }
 public sealed record ResultInput
 {

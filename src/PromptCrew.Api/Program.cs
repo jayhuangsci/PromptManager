@@ -45,6 +45,8 @@ app.MapGet("/health", async (CrewDbContext db, CancellationToken ct) =>
     await db.Database.CanConnectAsync(ct) ? Results.Ok(new { status = "healthy", product = "PromptCrew" }) : Results.StatusCode(503));
 app.MapGet("/", () => Results.Redirect("/health"));
 var api = app.MapGroup("/api");
+api.MapGet("/prompt-templates", () => PromptTemplates.All);
+api.MapPost("/prompt-templates/preview", (PromptTemplateInput input) => PromptTemplates.Render(input));
 api.MapGet("/employee-templates", () => RoleTemplates.All);
 api.MapGet("/session", (HttpContext h) => new { h.Actor().IsAdmin, h.Actor().Name, ProjectIds = h.Actor().ProjectIds.ToArray() });
 api.MapGet("/projects", (HttpContext h, CrewService s, CancellationToken ct) => s.ListProjects(h.Actor(), ct));

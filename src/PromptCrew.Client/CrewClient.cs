@@ -61,6 +61,8 @@ public sealed class CrewClient : IDisposable
         catch (JsonException) { throw new CrewApiException(502, "invalid_response", "The service did not return valid PromptCrew data."); }
     }
     public Task<SessionDto> Session(CancellationToken ct = default) => Send<SessionDto>(HttpMethod.Get, "api/session", ct: ct);
+    public Task<PromptTemplateDefinition[]> PromptTemplates(CancellationToken ct = default) => Send<PromptTemplateDefinition[]>(HttpMethod.Get, "api/prompt-templates", ct: ct);
+    public Task<PromptTemplateSnapshot> PreviewTemplate(PromptTemplateInput input, CancellationToken ct = default) => Send<PromptTemplateSnapshot>(HttpMethod.Post, "api/prompt-templates/preview", input, ct);
     public Task<ProjectDto[]> Projects(CancellationToken ct = default) => Send<ProjectDto[]>(HttpMethod.Get, "api/projects", ct: ct);
     public Task<RoleTemplate[]> Templates(CancellationToken ct = default) => Send<RoleTemplate[]>(HttpMethod.Get, "api/employee-templates", ct: ct);
     public Task<ProjectDto> SaveProject(Guid? id, ProjectInput body, CancellationToken ct = default) => Send<ProjectDto>(id.HasValue ? HttpMethod.Put : HttpMethod.Post, id.HasValue ? $"api/projects/{id}" : "api/projects", body, ct: ct);

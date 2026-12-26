@@ -200,6 +200,12 @@ namespace PromptCrew.Api.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("TemplateSnapshotJson")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TemplateTask")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("UpdatedUtc")
                         .HasColumnType("TEXT");
 

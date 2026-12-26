@@ -50,6 +50,8 @@ public sealed class PromptRound : Entity
     public string RequestHash { get; set; } = "";
     public string Input { get; set; } = "";
     public string EmployeeSnapshotJson { get; set; } = "";
+    public string? TemplateSnapshotJson { get; set; }
+    public string? TemplateTask { get; set; }
     public string Model { get; set; } = "";
     public EntrySource Source { get; set; }
     public string Notes { get; set; } = "";
