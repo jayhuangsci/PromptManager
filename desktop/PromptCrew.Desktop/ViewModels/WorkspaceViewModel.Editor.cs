@@ -37,6 +37,8 @@ public sealed partial class WorkspaceViewModel
         _draft.RevisesId = revise ? _round.Id : null;
         if (revise)
         {
+            _draft.PromptTemplate = _round.Template is { } template ? new() { Id = template.Id, Version = template.Version, Variables = template.Variables.ToDictionary() } : null;
+            _draft.TemplateUndo = null;
             _draft.Input = _round.Input; _draft.Model = _round.Model; _draft.Tags = string.Join(", ", _round.Tags);
             _draft.References = string.Join("\n", _round.ReferenceRoundIds); _draft.Notes = _round.Notes;
             SelectedEmployee = Employees.FirstOrDefault(x => x.Id == _round.EmployeeId);
@@ -58,7 +60,7 @@ public sealed partial class WorkspaceViewModel
             _draft.PendingRound = new RoundInput { ClientRequestId = Guid.NewGuid(), EmployeeId = _employee.Id,
                 ParentRoundId = _draft.ParentId, RevisesRoundId = _draft.RevisesId, Input = Rules.Text(DraftInput, "Prompt", 100000, true),
                 Model = DraftModel, Tags = Split(DraftTags), ReferenceRoundIds = references, Notes = DraftNotes, Source = EntrySource.Manual,
-                ExpectedEmployeeVersion = _employee.Version };
+                ExpectedEmployeeVersion = _employee.Version, Template = _draft.PromptTemplate };
         }
         var mayReject = !_draft.RoundAttempted || _draft.RoundRejected;
         _draft.RoundAttempted = true; _draft.RoundRejected = false;
@@ -67,7 +69,7 @@ public sealed partial class WorkspaceViewModel
         try { saved = await _api.SaveRound(_project.Id, _chain.Id, _draft.PendingRound, OperationToken); }
         catch (CrewApiException e) when (mayReject && e.Status is 400 or 403 or 404 or 409)
         { _draft.RoundRejected = true; PersistRequired(); throw; }
-        _draft.PendingRound = null; _draft.Input = ""; _draft.Notes = ""; _draft.RevisesId = null; _draft.ParentId = saved.Round.Id;
+        _draft.PendingRound = null; _draft.PromptTemplate = null; _draft.TemplateUndo = null; _draft.Input = ""; _draft.Notes = ""; _draft.RevisesId = null; _draft.ParentId = saved.Round.Id;
         PersistRequired(); ApplySavedRound(saved.Round); NotifyDraft();
         await RefreshSavedGraph(saved.Round.Id);
         Status = "Prompt saved · " + saved.Round.Id + (saved.Replayed ? " · Original request confirmed; no duplicate created" : "");
@@ -106,7 +108,7 @@ public sealed partial class WorkspaceViewModel
             if (saved != null)
             {
                 _draft.PendingRound = null;
-                _draft.Input = ""; _draft.ParentId = saved.Id; _draft.RevisesId = null;
+                _draft.Input = ""; _draft.PromptTemplate = null; _draft.TemplateUndo = null; _draft.ParentId = saved.Id; _draft.RevisesId = null;
                 await ReloadGraph(saved.Id); Status = "The original record was found. Save confirmed.";
             }
             else Status = "Request not found yet. The draft and original ID are preserved; retry the same prompt.";
@@ -126,7 +128,8 @@ public sealed partial class WorkspaceViewModel
         _round = row; SelectedResultVersion = row.Results.LastOrDefault();
         var activity = new ActivityDto(row.Id, row.ProjectId, row.ChainId, _chain?.Name ?? "", row.EmployeeId, row.Number,
             row.Input[..Math.Min(row.Input.Length, 160)], row.LatestOutput[..Math.Min(row.LatestOutput.Length, 220)],
-            row.Status, row.Version, row.CreatedUtc, row.ParentRoundId, row.RevisesRoundId);
+            row.Status, row.Version, row.CreatedUtc, row.ParentRoundId, row.RevisesRoundId,
+            row.Template?.Variables.FirstOrDefault(v => v.Key is "task" or "objective" or "statement" or "instruction").Value);
         var lane = EmployeeTimelines.FirstOrDefault(x => x.Id == row.EmployeeId);
         if (lane != null)
         {

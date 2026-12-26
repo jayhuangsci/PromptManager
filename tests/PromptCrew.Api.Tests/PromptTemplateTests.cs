@@ -50,6 +50,19 @@ public sealed class PromptTemplateTests
         Assert.Equal("template_not_found", Assert.Throws<CrewException>(() => PromptTemplates.Render(input)).Code);
     }
     [Fact]
+    public void FieldAndRenderedLimitsRejectOversizedPromptsWithoutTruncatingValidText()
+    {
+        var input = Filled("rtf"); input.Variables["task"] = new string('x', 50000);
+        Assert.Contains(input.Variables["task"], PromptTemplates.Render(input).RenderedPrompt);
+        input.Variables["task"] += "x";
+        Assert.Equal("validation_failed", Assert.Throws<CrewException>(() => PromptTemplates.Render(input)).Code);
+        input.Variables["role"] = new string('r', 45000); input.Variables["task"] = new string('t', 50000); input.Variables["format"] = "f";
+        Assert.Equal("invalid_template", Assert.Throws<CrewException>(() => PromptTemplates.Render(input)).Code);
+        // Escaping a long run of backticks needs a larger fence; the final prompt limit still applies.
+        input = Filled("few-shot"); input.Variables["input"] = new string('`', 40000);
+        Assert.Equal("validation_failed", Assert.Throws<CrewException>(() => PromptTemplates.Render(input)).Code);
+    }
+    [Fact]
     public async Task AuthenticatedCatalogAndPreviewUseTheSameRendererWithoutSavingARound()
     {
         using var app = new CrewFixture(); using var api = new CrewClient(app.Admin());

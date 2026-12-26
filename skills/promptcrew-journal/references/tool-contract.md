@@ -77,3 +77,8 @@
 `create_chain` 的 `body.createId` 可选。需要安全重试时，调用前生成并持久化 UUID；它同时是新任务 ID。同一创建内容重试返回该任务，即使任务之后改名；不同创建内容返回 409。`list_chains` 可加 `employeeId` 查询完整参与任务，不受历史页大小影响。
 
 `list_activity` 需要 `projectId`、`employeeId`，`query.take` 默认为 50、最多 200。返回 `items/total/skip/take/hasMore/nextCursor`，最新记录在前。继续获取更早记录时将 `nextCursor` 放入顶层 `beforeId` 并设 `query.skip: 0`，直到 `hasMore: false`；其他客户端新增记录不会移动该游标。重新查询首屏可获取新记录。
+
+
+## Prompt templates
+
+`list_prompt_templates` returns the five prompt frameworks and their exact fields; `list_templates` still refers to employee role templates. `preview_prompt_template` accepts `body: { id, version, variables }` and returns rendered text without saving. When using the result, `save_round.body.input` is the final visible prompt; `save_round.body.template` contains that same ID, version, and field dictionary. Keep the template payload unchanged alongside the request ID for retries. The server stores provenance and accepts manual edits to the final input. Preview does not execute a model, grant permissions, or save a round. See `docs/promptcrew-prompt-templates.md` in the source repository for a complete example.

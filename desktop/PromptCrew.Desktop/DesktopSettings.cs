@@ -4,6 +4,12 @@ using PromptCrew.Core;
 namespace PromptCrew.Desktop;
 
 public sealed record OutputDraft(string Output, string Artifacts, string Note, RoundState Status);
+public sealed class TemplateBuilderDraft
+{
+    public string SelectedId { get; set; } = "rtf";
+    public Dictionary<string, Dictionary<string, string>> Values { get; set; } = [];
+}
+public sealed record TemplateInsertionUndo(string Before, string After, PromptTemplateInput? PreviousTemplate);
 public sealed class EditorDraft
 {
     public Dictionary<Guid, OutputDraft> Outputs { get; set; } = [];
@@ -31,6 +37,9 @@ public sealed class EditorDraft
     public bool ResultRejected { get; set; }
     public bool NewTaskAttempted { get; set; } = true;
     public bool NewTaskRejected { get; set; }
+    public TemplateBuilderDraft TemplateBuilder { get; set; } = new();
+    public PromptTemplateInput? PromptTemplate { get; set; }
+    public TemplateInsertionUndo? TemplateUndo { get; set; }
 }
 public sealed class DesktopSettings
 {

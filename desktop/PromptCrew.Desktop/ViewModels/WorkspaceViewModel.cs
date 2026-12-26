@@ -291,6 +291,7 @@ public sealed partial class WorkspaceViewModel : ViewModelBase, IDisposable
     {
         NotifyConnection();
         NotifyQuickCapture();
+        NotifyTemplates();
         OnPropertyChanged(nameof(HasChains));
         NotifyNavigation();
         foreach (var p in new[] { nameof(IsIdle), nameof(HasPending), nameof(CanSelectWorkspace), nameof(CanEditDraft), nameof(CanEditCatalog), nameof(CanSaveRound), nameof(CanSaveResult), nameof(HasProject), nameof(HasChain), nameof(HasRound),

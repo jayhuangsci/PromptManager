@@ -18,6 +18,8 @@ API 与旧训练服务独立，默认 `http://127.0.0.1:5283`。运行 `dotnet r
 | --- | --- | --- |
 | GET | `/health` | 无需密钥的连接检查，不返回业务数据 |
 | GET | `/api/session` | 当前凭据类型、名称、允许项目 |
+| GET | `/api/prompt-templates` | 提示词框架及字段定义，与员工职责模板不同 |
+| POST | `/api/prompt-templates/preview` | 验证字段并预览，不保存轮次 |
 | GET | `/api/employee-templates` | 四个游戏角色模板 |
 | GET / POST | `/api/projects` | 列出可访问项目 / 创建项目 |
 | GET / PUT | `/api/projects/p` | 读取 / 更新项目 |
@@ -160,3 +162,12 @@ curl --fail-with-body -H "X-Api-Key: $PROMPTCREW_KEY" \
 ```
 
 变量由调用宿主设置，凭据不放进请求正文或版本控制。完整创建团队、交接、分支和冲突演示见 `scripts/Test-PromptCrewAgent.ps1`。
+
+
+## Prompt template provenance
+
+A round may include `template: { id, version, variables }`. Supported IDs are `rtf`, `icio`, `co-star`, `crispe`, and `few-shot`; all currently use version 1. Use `GET /api/prompt-templates` for exact field IDs and required values, and `POST /api/prompt-templates/preview` to render. These routes require authentication but do not save records.
+
+The round's `input` is always the actual final prompt, including any manual changes after preview. The server preserves its own template structure, metadata, field values, and rendered text in `round.template`; output corrections retain it. Free-form rounds omit template input and return a null snapshot. Existing IDs and project/version checks still apply. Retry using the same fields and request ID; differing metadata conflicts, while variable dictionary order is canonicalized. History previews include a bounded `templateTask` instead of loading the full snapshot.
+
+See [prompt templates](promptcrew-prompt-templates.md) for examples, limits, and the Agent contract.

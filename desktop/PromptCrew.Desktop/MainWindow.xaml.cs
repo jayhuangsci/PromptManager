@@ -18,6 +18,7 @@ public partial class MainWindow : Window
         InitializeComponent(); _workspace = workspace; DataContext = workspace;
         workspace.EditRequested += (section, edit) => new CatalogWindow(new CatalogEditor(workspace, section, edit)) { Owner = this }.ShowDialog();
         workspace.ConnectionRequested += () => new ConnectionWindow(workspace) { Owner = this }.ShowDialog();
+        workspace.PromptTemplatesRequested += () => new PromptTemplateWindow(workspace) { Owner = this }.ShowDialog();
         workspace.KeysRequested += () => new KeysWindow(workspace) { Owner = this }.ShowDialog();
         workspace.LeavingOverview += OverviewPanel.SavePosition;
         workspace.OverviewShown += OverviewPanel.RestorePosition;

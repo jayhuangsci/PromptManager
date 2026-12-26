@@ -44,6 +44,8 @@ public static class ToolRunner
             "get_employee" => await api.Send<EmployeeDto>(HttpMethod.Get, $"api/projects/{Project()}/employees/{Employee()}", ct: ct),
             "create_employee" => await api.SaveEmployee(Project(), null, Body<EmployeeInput>(), ct: ct),
             "update_employee" => await api.SaveEmployee(Project(), Employee(), Body<EmployeeInput>(), ct: ct),
+            "list_prompt_templates" => await api.PromptTemplates(ct),
+            "preview_prompt_template" => await api.PreviewTemplate(Body<PromptTemplateInput>(), ct),
             "list_templates" => await api.Templates(ct: ct),
             "list_chains" => await api.Chains(Project(), ct, request.EmployeeId),
             "get_chain" => await api.Send<ChainDto>(HttpMethod.Get, $"api/projects/{Project()}/chains/{Chain()}", ct: ct),

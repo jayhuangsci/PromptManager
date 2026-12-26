@@ -24,6 +24,7 @@ Extract the entire ZIP, then double-click:
   PromptCrew.exe        Personal workspace
 Keep the api, desktop, and tools folders beside the executables.
 Record a prompt: click + beside an employee, enter the prompt, and save.
+Templates: choose RTF, ICIO, CO-STAR, CRISPE, or Few-shot in the prompt editor. Fill fields, preview, insert, then save.
 Ctrl+Enter saves; Esc closes the composer and keeps its draft.
 Connection settings include testing, cancellation, and timeouts. Remote services require HTTPS.
 Personal data: %LOCALAPPDATA%/PromptCrew/personal

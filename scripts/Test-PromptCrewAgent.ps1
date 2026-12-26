@@ -83,7 +83,15 @@ try {
     $createdTask = (Invoke-CrewTool $taskRequest).data
     $replayedTask = (Invoke-CrewTool $taskRequest).data
     if ($createdTask.id -ne $replayedTask.id) { throw 'Task creation replay changed ID.' }
-    $summary = @{ ok=$true; projectId=$project.id; chainId=$chain.id; employees=$team.Count; rounds=$graph.nodes.Count; handoffs=$true; branchContext=$true; idempotency=$true; conflict=$true; historicalComparison=$true; activityPaging=$true; taskCreationReplay=$true; requestFiles=$script:sequence; dataDirectory=$dataDir }
+    $promptTemplates = (Invoke-CrewTool @{ operation='list_prompt_templates' }).data
+    if ($promptTemplates.Count -ne 5) { throw 'Prompt template catalog is incomplete.' }
+    $templateInput = @{ id='rtf';version=1;variables=@{role='C# engineer';task='Review shield overflow and propose boundary tests.';format='A short Markdown checklist.'} }
+    $preview = (Invoke-CrewTool @{ operation='preview_prompt_template'; body=$templateInput }).data
+    $templateRequest = @{ operation='save_round';projectId=$project.id;chainId=$chain.id;body=@{clientRequestId=[Guid]::NewGuid().ToString();employeeId=$team[1].id;expectedEmployeeVersion=$team[1].version;source='Agent';input=$preview.renderedPrompt;template=$templateInput} }
+    $templated = (Invoke-CrewTool $templateRequest).data.round
+    if ($templated.template.id -ne 'rtf' -or $templated.template.renderedPrompt -ne $preview.renderedPrompt) { throw 'Prompt template snapshot was not preserved.' }
+    if (-not (Invoke-CrewTool $templateRequest).data.replayed) { throw 'Prompt template retry was not deduplicated.' }
+    $summary = @{ ok=$true; projectId=$project.id; chainId=$chain.id; employees=$team.Count; rounds=$graph.nodes.Count; handoffs=$true; branchContext=$true; idempotency=$true; conflict=$true; historicalComparison=$true; activityPaging=$true; taskCreationReplay=$true; promptTemplates=$true; templateSnapshot=$true; recordedRounds=7; requestFiles=$script:sequence; dataDirectory=$dataDir }
     $summary | ConvertTo-Json | Set-Content (Join-Path $dataDir 'summary.json') -Encoding utf8NoBOM
     $summary | ConvertTo-Json
 }

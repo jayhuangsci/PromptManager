@@ -7,7 +7,7 @@
       "parameters": {
         "type": "object",
         "properties": {
-          "operation": { "type": "string", "enum": ["session", "list_projects", "get_project", "create_project", "update_project", "list_employees", "get_employee", "create_employee", "update_employee", "list_templates", "list_chains", "get_chain", "create_chain", "update_chain", "save_round", "save_result", "get_round", "get_by_request", "get_context", "search_rounds", "get_graph", "list_activity", "compare_rounds"] },
+          "operation": { "type": "string", "enum": ["session", "list_projects", "get_project", "create_project", "update_project", "list_employees", "get_employee", "create_employee", "update_employee", "list_templates", "list_prompt_templates", "preview_prompt_template", "list_chains", "get_chain", "create_chain", "update_chain", "save_round", "save_result", "get_round", "get_by_request", "get_context", "search_rounds", "get_graph", "list_activity", "compare_rounds"] },
           "projectId": { "type": "string", "format": "uuid" },
           "chainId": { "type": "string", "format": "uuid" },
           "employeeId": { "type": "string", "format": "uuid", "description": "Required for employee operations, get_context, and list_activity." },
@@ -27,7 +27,7 @@
               "skip": { "type": "integer", "minimum": 0 }, "take": { "type": "integer", "minimum": 1, "maximum": 200 }
             }, "additionalProperties": false
           },
-          "body": { "type": "object", "description": "The exact API input. save_round and save_result require a fresh UUID clientRequestId, retained with this entire request for retries. Updates and save_result require expectedVersion. create_chain accepts a stable body.createId for retry-safe creation. list_activity uses employeeId and query.skip/query.take (max 200)." }
+          "body": { "type": "object", "description": "The exact API input. preview_prompt_template takes body.id, body.version and body.variables. save_round may include body.template with the same three fields; its body.input is the actual final prompt. save_round and save_result require a fresh UUID clientRequestId, retained with this entire request for retries. Updates and save_result require expectedVersion. create_chain accepts a stable body.createId for retry-safe creation. list_activity uses employeeId and query.skip/query.take (max 200)." }
         },
         "required": ["operation"], "additionalProperties": false
       }

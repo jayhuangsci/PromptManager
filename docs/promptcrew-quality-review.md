@@ -70,3 +70,16 @@ The desktop now starts with en-US formatting, Segoe UI, English navigation, dial
 The English demo uses `demo-en`; the source launcher uses `.local/promptcrew-demo-en`. Existing demo and personal directories are preserved. All eight README/gallery screenshots were recaptured from the running English app. The comparison screenshot shows actual v2/v3 output differences.
 
 Validation: Release build with warnings as errors passed; 37 API/client tests and the WPF workflow passed, including a new English-demo/Unicode-preservation regression. All 49 preserved fitness tests passed (87 automated tests total). The 34-call Agent HTTP workflow and pending-migration check passed. The English self-contained package is checked with the same personal/demo/missing-files startup suite.
+
+## Prompt-template review and verification
+
+| Finding | Change and evidence |
+| --- | --- |
+| A failed draft-file write after insertion could leave an appended prompt in memory and append it a second time on retry | [Template application](../desktop/PromptCrew.Desktop/ViewModels/WorkspaceViewModel.Templates.cs) persists before reporting success and rolls text, metadata, and undo back on an I/O failure. The WPF workflow verifies a denied write preserves the original draft. |
+| Every templated history card could start with the same role heading, obscuring the work performed | The API stores a bounded task/objective excerpt in a nullable column. [Activity queries](../src/PromptCrew.Api/Services/CrewService.Activity.cs) project it without loading full template snapshots. The API regression checks this title source. |
+| Equivalent variable dictionaries could acquire different retry hashes because of key order | [Normalization](../src/PromptCrew.Core/PromptTemplates.cs) copies and orders keys before hashing. Real HTTP tests distinguish reordered identical metadata from changed metadata under the same request ID. |
+| A reselected task-tree item could queue an unnecessary read while the user opened the template library | [Task selection](../desktop/PromptCrew.Desktop/Views/TaskEditorView.xaml.cs) skips the already selected round. The WPF workflow opens the actual modal and inserts through its button binding. |
+
+Validation: 48 API/client tests cover all five frameworks, data delimiters, Unicode, field and final-size bounds, canonical retries, edited final text, scopes, restart, snapshot retention, and old-schema upgrades. One extensive WPF test covers the new dialog plus existing recovery/navigation scenarios; the preserved fitness suite has 49 tests (98 total). The Agent example performs 38 real CLI/HTTP calls, including catalog, preview, save and replay of a templated round. Four screenshots come from actual WPF windows, not mockups.
+
+Templates are versioned built-ins. No custom-template editor, provider execution, or model-quality benchmark is claimed. The desktop supports one active window; existing limits above continue to apply. See the [template guide](promptcrew-prompt-templates.md) for operational limits and the [source research](promptcrew-template-research.md) for attribution.

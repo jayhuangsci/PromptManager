@@ -63,3 +63,12 @@ README 已转为新产品说明，附真实截图、Mermaid 数据关系/流程�
 English is now the default throughout PromptCrew's desktop, status/errors, launcher, new role templates, and game demo. en-US formatting and Segoe UI are set at startup. Existing user text and immutable snapshots remain unchanged; a separate English demo directory preserves earlier demo records.
 
 The main README and desktop guide use the actual English labels, and eight real application screenshots replace the Chinese gallery. The Windows package includes English startup instructions. Validation: 37 API/client + 1 extensive WPF + 49 fitness tests passed, 34 Agent tool calls passed, and the EF model has no pending changes. Work is developed on `codex/promptcrew-english` and published to `main` after verification.
+
+
+## Versioned prompt templates
+
+Implemented five original English definitions: RTF, ICIO, CO-STAR, CRISPE, and Few-shot. The [research note](promptcrew-template-research.md) pins and distinguishes the requested guide, its acknowledged primary sources, and the user-supplied framework names. The same C# renderer serves desktop preview, HTTP tools, and saved provenance.
+
+Both prompt composition surfaces open the shared library. Required fields, prefilling, category/search, preview, append/replace, guarded undo, detach, draft recovery and pending-save locks are implemented. Template snapshots are immutable; edited final prompts remain unchanged. Nullable schema additions preserve old records. Indexed lightweight history continues to avoid loading full template snapshots; a bounded task excerpt keeps card titles readable.
+
+Verified: 48 API/client tests, 1 extensive WPF workflow and 49 original fitness tests (98 total). The Agent workflow now performs 38 CLI/HTTP calls, preserving six handoff rounds and adding a seventh templated round. Limits and actual screenshots are documented in the [template guide](promptcrew-prompt-templates.md).

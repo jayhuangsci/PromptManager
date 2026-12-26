@@ -107,6 +107,7 @@ public sealed class WorkspaceTests
                     await VerifyCancelledNavigation();
                     await VerifyResultRecovery();
                     await VerifyConnectionCancellation();
+                    await VerifyPromptTemplates();
                     completion.SetResult();
                 }
                 catch (Exception e) { completion.TrySetException(e); }
@@ -371,6 +372,107 @@ public sealed class WorkspaceTests
         Assert.Equal(originalUrl, vm.Settings.ApiUrl); Assert.Equal(project.Id, vm.SelectedProject!.Id); Assert.True(vm.IsAdmin);
         Assert.Equal(project.Id, (await vm.Api.Projects()).Single().Id);
         await remote.StopAsync();
+    }
+    private static async Task VerifyPromptTemplates()
+    {
+        using var app = new CrewFixture(); using var api = new CrewClient(app.Admin());
+        var p = await api.SaveProject(null, new() { Name = "Starport · Template Workshop", Goal = "Create a readable playtest brief for the combat prototype.", Background = "A small team is building a space exploration game." });
+        var team = new List<EmployeeDto>();
+        foreach (var t in RoleTemplates.All.Take(2)) team.Add(await api.SaveEmployee(p.Id, null, new()
+        { Name = t.Name, Role = t.Role, Responsibilities = t.Responsibilities, BasePrompt = t.BasePrompt, Skills = t.Skills }));
+        var chain = await api.SaveChain(p.Id, null, new() { Name = "Combat playtest", Goal = "Prepare a short invitation and clear feedback criteria." });
+        var path = Path.Combine(app.DirectoryPath, "template-desktop.json");
+        var captures = Environment.GetEnvironmentVariable("PROMPTCREW_TEMPLATE_CAPTURE_DIR");
+        using (var vm = new WorkspaceViewModel(new DesktopSettings { FilePath = path }, new CrewClient(app.Admin())))
+        {
+            await vm.InitializeAsync();
+            var main = new MainWindow(vm) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000 };
+            main.Show(); await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            while (vm.IsBusy) await Task.Delay(10);
+            await vm.OpenQuickCaptureAsync(team[0].Id);
+            vm.DraftInput = "Keep this original note for the playtest.";
+            var original = vm.DraftInput;
+            var settingsPath = vm.Settings.FilePath;
+            vm.Settings.FilePath = app.DirectoryPath; // A directory cannot be replaced with a settings file.
+            var writeFailure = Record.Exception(() => vm.ApplyPromptTemplate(PromptTemplateTests.Filled("rtf"), false));
+            Assert.True(writeFailure is IOException or UnauthorizedAccessException);
+            Assert.Equal(original, vm.DraftInput); Assert.False(vm.HasDraftTemplate);
+            vm.Settings.FilePath = settingsPath;
+            var applied = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _ = Dispatcher.CurrentDispatcher.BeginInvoke(async () =>
+            {
+                PromptTemplateWindow? dialog = null;
+                try
+                {
+                    dialog = Application.Current.Windows.OfType<PromptTemplateWindow>().Single();
+                    var composer = dialog.Composer;
+                    Assert.False(composer.ReplaceExisting); // Existing text is preserved by default.
+                    composer.SelectedTemplate = PromptTemplates.Get("co-star", 1);
+                    void Put(string id, string value) => composer.Fields.Single(f => f.Definition.Id == id).Value = value;
+                    Put("objective", "Write a playtest invitation that explains the combat prototype and asks for focused feedback.");
+                    Put("audience", "Action-game players trying this project for the first time.");
+                    Put("response", "Three short invitations, each with a subject line, a message, and one feedback question.");
+                    Assert.True(composer.CanApply); Assert.Contains("## Audience", composer.Preview);
+                    await Task.Delay(220); dialog.UpdateLayout();
+                    if (!string.IsNullOrEmpty(captures)) dialog.Capture(Path.Combine(captures, "template-fields.png"));
+                    dialog.ShowPreview(); await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                    if (!string.IsNullOrEmpty(captures)) dialog.Capture(Path.Combine(captures, "template-preview.png"));
+                    var insert = Visuals(dialog).OfType<Button>().Single(b => b.Content?.ToString() == "Insert into draft  →");
+                    Assert.True(insert.IsEnabled); insert.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    applied.SetResult();
+                }
+                catch (Exception e) { dialog?.Close(); applied.TrySetException(e); }
+            }, DispatcherPriority.ApplicationIdle);
+            main.UpdateLayout();
+            var open = Visuals(main).OfType<Button>().First(b => b.IsVisible && ReferenceEquals(b.Command, vm.PromptTemplatesCommand));
+            Assert.True(open.Command!.CanExecute(null)); open.Command.Execute(null); await applied.Task;
+            Assert.StartsWith(original, vm.DraftInput); Assert.Contains("## Audience", vm.DraftInput);
+            Assert.True(vm.HasDraftTemplate); Assert.True(vm.CanUndoTemplate);
+            var parent = vm.ParentLabel;
+            vm.UndoTemplateCommand.Execute(null); Assert.Equal(original, vm.DraftInput); Assert.False(vm.HasDraftTemplate);
+            var rtf = PromptTemplateTests.Filled("rtf"); rtf.Variables["task"] = "Review shield overflow and propose three reproducible checks.";
+            vm.ApplyPromptTemplate(rtf, true); Assert.Equal(PromptTemplates.Render(rtf).RenderedPrompt, vm.DraftInput);
+            Assert.Equal(parent, vm.ParentLabel); // Insertion never changes ownership or the branch.
+            vm.DraftInput += "\nUse the existing C# conventions."; Assert.False(vm.CanUndoTemplate);
+            if (!string.IsNullOrEmpty(captures)) { await Task.Delay(220); main.Capture(Path.Combine(captures, "template-applied.png")); }
+            await Execute(vm.SaveQuickCommand, vm);
+            Assert.Equal("rtf", vm.SelectedRound!.Template!.Id); Assert.Equal(RoundState.PendingOutput, vm.SelectedRound.Status);
+            Assert.Contains("Use the existing C# conventions.", vm.SelectedRound.Input);
+            Assert.True(vm.HasRecordTemplate); Assert.Contains("Customized", vm.RecordTemplateDetails);
+            var saved = vm.SelectedRound.Id;
+            await vm.OpenActivityAsync(saved); main.UpdateLayout();
+            var expander = Visuals(main).OfType<Expander>().Single(e => e.Header?.ToString() == "Prompt template snapshot"); expander.IsExpanded = true;
+            if (!string.IsNullOrEmpty(captures)) { await Task.Delay(220); main.Capture(Path.Combine(captures, "template-history.png")); }
+            await vm.OpenQuickCaptureAsync(team[0].Id);
+            await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            while (vm.IsBusy) await Task.Delay(10);
+            var builder = vm.CreateTemplateComposer(); builder.SelectedTemplate = PromptTemplates.Get("icio", 1);
+            builder.Fields.Single(f => f.Definition.Id == "input").Value = "Unsaved source material: 保留用户原文";
+            var before = vm.DraftInput;
+            builder.SelectedTemplate = PromptTemplates.Get("rtf", 1); builder.SelectedTemplate = PromptTemplates.Get("icio", 1);
+            Assert.Contains("保留用户原文", builder.Fields.Single(f => f.Definition.Id == "input").Value);
+            Assert.Equal(before, vm.DraftInput); // Editing the builder alone never replaces the prompt.
+            vm.ApplyPromptTemplate(rtf, true); vm.Persist();
+            await vm.OpenEmployeeAsync(team[1].Id); Assert.False(vm.HasDraftTemplate);
+            await vm.OpenEmployeeAsync(team[0].Id); Assert.True(vm.HasDraftTemplate); Assert.Equal("icio", vm.CreateTemplateComposer().SelectedTemplate!.Id);
+            main.Close();
+        }
+        var lost = new LoseReplyHandler { InnerHandler = app.Server.CreateHandler() };
+        var http = new HttpClient(lost) { BaseAddress = new("http://localhost/") }; http.DefaultRequestHeaders.Add("X-Api-Key", CrewFixture.TestKey);
+        Guid request;
+        using (var reopened = new WorkspaceViewModel(DesktopSettings.Load(path), new CrewClient(http)))
+        {
+            await reopened.InitializeAsync(); Assert.True(reopened.HasDraftTemplate);
+            Assert.Contains("保留用户原文", reopened.CreateTemplateComposer().Fields.Single(f => f.Definition.Id == "input").Value);
+            await Execute(reopened.SaveQuickCommand, reopened, true);
+            Assert.True(reopened.HasPending); Assert.False(reopened.CanUsePromptTemplates);
+            Assert.Throws<InvalidOperationException>(() => reopened.ApplyPromptTemplate(PromptTemplateTests.Filled("rtf"), true));
+            request = reopened.Settings.Drafts.Values.Single(d => d.PendingRound != null).PendingRound!.ClientRequestId;
+        }
+        using var recovered = new WorkspaceViewModel(DesktopSettings.Load(path), new CrewClient(app.Admin()));
+        await recovered.InitializeAsync(); await Execute(recovered.SaveQuickCommand, recovered);
+        Assert.Equal(request, recovered.SelectedRound!.ClientRequestId); Assert.Equal("rtf", recovered.SelectedRound.Template!.Id);
+        Assert.False(recovered.HasDraftTemplate); Assert.Equal(2, (await api.Search(p.Id, new())).Total);
     }
     private sealed class ResultFaultHandler : DelegatingHandler
     {

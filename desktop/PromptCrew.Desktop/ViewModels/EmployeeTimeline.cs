@@ -8,7 +8,7 @@ public sealed class ActivityCard(ActivityDto record, int position, bool isLast)
 {
     public ActivityDto Record { get; } = record;
     public Guid Id => Record.Id;
-    public string Title => Compact(Record.InputPreview, 40);
+    public string Title => Compact(Record.TemplateTask ?? Record.InputPreview, 60);
     public string Summary => Compact(string.IsNullOrWhiteSpace(Record.OutputPreview) ? Record.InputPreview : Record.OutputPreview, 130);
     public string SummaryLabel => string.IsNullOrWhiteSpace(Record.OutputPreview) ? "Prompt" : "Output preview";
     public string Time => Record.CreatedUtc.ToLocalTime().ToString("MM-dd HH:mm");

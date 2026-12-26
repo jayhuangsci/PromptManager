@@ -20,6 +20,10 @@ For an explicit historical branch, open its card and select **Continue from here
 
 Model, tags, references, and notes live under **Advanced**. Closing with **Close** or **Esc** keeps the local draft. Staff and task changes have isolated drafts. Original input and employee snapshots are preserved; editing an old input creates another round, and output corrections append versions.
 
+## Start with a template
+
+Click **Templates** beside the prompt in quick capture or the full compose tab. Select RTF, ICIO, CO-STAR, CRISPE, or Few-shot, fill the marked fields, and open **Preview prompt**. Inserting defaults to Append when text already exists. Replace is explicit; Undo insertion restores the previous prompt until it is edited. Save the round normally, then inspect **Prompt template snapshot** in its details. [Full template guide and screenshots](promptcrew-prompt-templates.md).
+
 ## Read longer histories
 
 Each employee column has its own vertical scroll. The project overview scrolls horizontally when the team exceeds the window width. **Expand preview** reveals bounded previews; click the card for full text and versions.

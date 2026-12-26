@@ -113,6 +113,16 @@ The overview is a chronological reading view. Actual task parents, branches, inp
 
 [Full walkthrough, connection settings, recovery and screenshots](docs/promptcrew-desktop-guide.md) · [Review findings and verification](docs/promptcrew-quality-review.md)
 
+## Prompt templates: choose, fill, preview
+
+Use **Templates** in either prompt editor to start with **RTF, ICIO, CO-STAR, CRISPE, or Few-shot**. The library suggests the current employee's role, project context, and task goal, then lets you fill and preview the exact prompt.
+
+![Prompt template library with CO-STAR fields](docs/images/promptcrew/template-fields.png)
+
+Existing text defaults to Append; Replace is explicit and insertion can be undone until edited. Save through the normal round workflow. History preserves the template version, field values, generated text, and final edited input. Template form values and pending requests recover after restart.
+
+[Template walkthrough and API examples](docs/promptcrew-prompt-templates.md) · [Research and primary sources](docs/promptcrew-template-research.md)
+
 ## Run from source
 
 Requires Windows 10/11 and the **.NET 10 SDK**. The source launcher works with Windows PowerShell 5.1:
@@ -137,6 +147,7 @@ The portable executable tries port 5283 and selects an available port if it is o
 | --- | --- |
 | Projects and employees | Project background, constraints, and state; employee responsibilities, base prompts, Skills, and role templates |
 | Employee history | Separate chronological card chains, expandable previews, 50-record cursor pages, and recycled WPF containers |
+| Prompt templates | Five structured frameworks, editable fields, preview, append/replace/undo, per-draft recovery, and immutable saved provenance |
 | Quick capture | Employee-specific +, inline tasks, visible parent, optional fields, input-only saves, keyboard shortcuts, and saved feedback |
 | Connections | Connection tests, configurable timeout, cancel, recovery, stale-response protection, and HTTPS outside loopback |
 | Motion and sizing | 180 ms transitions, reduced motion preference and OS settings, 920×660 minimum window, scrollable forms |
@@ -205,7 +216,7 @@ flowchart LR
 
 | Project | Responsibility |
 | --- | --- |
-| `PromptCrew.Core` | Record contracts, enums, validation, and bounded text comparison, without WPF or EF dependencies |
+| `PromptCrew.Core` | Record contracts, versioned prompt definitions/rendering, validation, and bounded text comparison, without WPF or EF dependencies |
 | `PromptCrew.Api` | Project permissions, EF Core migrations, input snapshots, appended results, idempotency, and optimistic concurrency |
 | `PromptCrew.Client` | Typed HTTP calls and error handling shared by the desktop and tools |
 | `PromptCrew.Desktop` | Employee histories, task details, role configuration, drafts, and recovery |
@@ -230,13 +241,13 @@ See the [implementation notes](docs/promptcrew-architecture.md) for code reuse, 
 
 ## Validation and packaging
 
-**87 automated tests passed: 37 PromptCrew API/client tests, 1 extensive WPF workflow test, and 49 tests for the preserved fitness application.**
+**98 automated tests passed: 48 PromptCrew API/client tests, 1 extensive WPF workflow test, and 49 tests for the preserved fitness application.**
 
 | Verification | Coverage |
 | --- | --- |
 | API with real SQLite | Project isolation, valid chains, duplicate requests, concurrency conflicts, role snapshots, output history, and service restarts |
 | Actual WPF button bindings | Employee + → prompt → save → history, double clicks, pending ID recovery, output conflicts, standalone cancellation, three-project races, and connection rollback |
-| Agent tool demo | 34 CLI/HTTP calls creating 4 employees and 6 handoff rounds, checking branches, input/task replay, cursor paging, conflicts, and historical comparisons |
+| Agent tool demo | 38 CLI/HTTP calls creating 4 employees, 6 handoff rounds, and 1 templated round, checking branches, input/task replay, cursor paging, conflicts, historical comparisons, template preview, saved provenance, and template replay |
 | Portable package checks | Personal and demo executables, occupied ports, authentication, desktop rendering, service shutdown, and incomplete-package errors |
 
 ```powershell
